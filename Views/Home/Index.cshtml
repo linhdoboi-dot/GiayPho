@@ -1,0 +1,76 @@
+@model Storefront
+@using System.Globalization
+@{
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+<section class="shell hero">
+    <div class="hero-copy">
+        <h1>Ra phố.<br />Đúng chất<span>.</span></h1>
+        <p>Tìm đôi giày cho buổi chạy sáng, ngày đi học hay một vòng dạo phố.</p>
+        <a class="button primary" href="#san-pham">Khám phá giày</a>
+    </div>
+    <img src="~/images/hero.jpg" alt="Giày thể thao đỏ trên nền đỏ" fetchpriority="high" />
+</section>
+<section id="san-pham" class="shell catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+        <h2 id="catalog-title">Khám phá sản phẩm</h2>
+        <span>@Model.Total sản phẩm</span>
+    </div>
+    <nav class="categories" aria-label="Loại giày">
+        <a class="@(Model.Category is null or "" ? "active" : "")" asp-action="Index"
+           asp-route-search="@Model.Search" asp-route-sort="@Model.Sort" asp-fragment="san-pham">Tất cả</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="@(Model.Category == category ? "active" : "")" asp-action="Index"
+               asp-route-category="@category" asp-route-search="@Model.Search"
+               asp-route-sort="@Model.Sort" asp-fragment="san-pham">@category</a>
+        }
+    </nav>
+    <form class="filters" action="/#san-pham" method="get" role="search">
+        <input type="hidden" name="category" value="@Model.Category" />
+        <label class="sr-only" for="search">Tìm theo tên giày</label>
+        <input id="search" name="search" type="search" placeholder="Tìm theo tên giày…" value="@Model.Search" />
+        <label class="sr-only" for="sort">Sắp xếp theo giá</label>
+        <select id="sort" name="sort">
+            <option value="">Sắp xếp theo giá</option>
+            <option value="asc" selected="@(Model.Sort == "asc")">Giá thấp đến cao</option>
+            <option value="desc" selected="@(Model.Sort == "desc")">Giá cao đến thấp</option>
+        </select>
+        <button class="button" type="submit">Áp dụng</button>
+    </form>
+    @if (Model.Total == 0)
+    {
+        <p class="empty">Không tìm thấy giày phù hợp. <a href="/#san-pham">Xem tất cả sản phẩm</a></p>
+    }
+    <div class="products">
+        @foreach (var shoe in Model.Shoes)
+        {
+            <article class="product">
+                <img src="~/images/@shoe.Image" alt="@shoe.Name" loading="lazy" />
+                <div class="product-info">
+                    <span class="category">ID @shoe.Id · @shoe.Category</span>
+                    <h3>@shoe.Name</h3>
+                    <p class="product-description">@shoe.Description</p>
+                    <div class="product-actions">
+                        <div class="product-prices">
+                            <span class="old-price">Giá cũ <del>@shoe.OldPrice.ToString("N0", culture) ₫</del></span>
+                            <strong>Giá mới @shoe.Price.ToString("N0", culture) ₫</strong>
+                        </div>
+                        <button type="button" data-add="@shoe.Id" data-name="@shoe.Name" data-price="@shoe.Price">Thêm vào giỏ</button>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+    @if (Model.PageCount > 1)
+    {
+        <nav class="pagination" aria-label="Trang sản phẩm">
+            @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
+            {
+                <a class="@(pageNumber == Model.Page ? "active" : "")" asp-action="Index" asp-route-page="@pageNumber"
+                   asp-route-search="@Model.Search" asp-route-category="@Model.Category"
+                   asp-route-sort="@Model.Sort" asp-fragment="san-pham">@pageNumber</a>
+            }
+        </nav>
+    }
+</section>

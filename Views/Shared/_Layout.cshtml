@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giày Phố | Cửa hàng giày</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="logo" asp-controller="Home" asp-action="Index">GIÀY<span>PHỐ</span><i></i></a>
+            <nav aria-label="Điều hướng chính"><a href="/#san-pham">Sản phẩm</a></nav>
+            <button id="open-cart" class="cart-button" type="button">Giỏ hàng <span id="cart-count">0</span></button>
+        </div>
+    </header>
+    <main>@RenderBody()</main>
+    <footer class="site-footer">
+        <div class="shell"><span class="logo">GIÀY<span>PHỐ</span><i></i></span><span>Đồ án Phát triển web</span></div>
+    </footer>
+    <dialog id="cart">
+        <div class="cart-heading">
+            <h2>Giỏ hàng</h2>
+            <form method="dialog"><button type="submit">Đóng</button></form>
+        </div>
+        <div id="cart-items"></div>
+        <div class="cart-heading cart-summary"><strong>Tạm tính</strong><strong id="cart-total"></strong></div>
+        <button id="clear-cart" type="button">Xóa sạch giỏ hàng</button>
+    </dialog>
+    <p id="cart-message" class="sr-only" role="status"></p>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>
