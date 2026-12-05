@@ -27,7 +27,7 @@ function renderCart() {
         const row = document.createElement("div");
         row.className = "cart-row";
         const name = document.createElement("strong");
-        name.textContent = item.name;
+        name.textContent = item.size ? `${item.name} · Size ${item.size}` : item.name;
         const quantity = document.createElement("input");
         quantity.type = "number";
         quantity.min = "1";
@@ -61,12 +61,37 @@ function saveCart() {
 
 document.querySelectorAll("[data-add]").forEach(button => {
     button.addEventListener("click", () => {
-        const { add: id, name, price } = button.dataset;
-        const item = cart[id] ?? { id, name, price: Number(price), quantity: 0 };
+        const { add: productId, name, price, sizeTarget } = button.dataset;
+        const size = sizeTarget
+            ? document.querySelector(`input[name="${sizeTarget}"]:checked`)?.value
+            : undefined;
+
+        if (sizeTarget && !size) {
+            const sizeHint = document.querySelector("#size-hint");
+            if (sizeHint) {
+                sizeHint.textContent = "Bạn chưa chọn size giày.";
+                sizeHint.classList.add("is-error");
+            }
+            document.querySelector(`input[name="${sizeTarget}"]`)?.focus();
+            return;
+        }
+
+        const id = size ? `${productId}-${size}` : productId;
+        const item = cart[id] ?? { id, productId, name, size, price: Number(price), quantity: 0 };
         item.quantity = Math.min(99, item.quantity + 1);
         cart[id] = item;
         saveCart();
-        cartMessage.textContent = `${item.name} · ${item.quantity} đôi trong giỏ.`;
+        cartMessage.textContent = `${item.name}${item.size ? ` · Size ${item.size}` : ""} · ${item.quantity} đôi trong giỏ.`;
+    });
+});
+
+document.querySelectorAll('input[name="shoe-size"]').forEach(input => {
+    input.addEventListener("change", () => {
+        const sizeHint = document.querySelector("#size-hint");
+        if (sizeHint) {
+            sizeHint.textContent = "Vui lòng chọn size trước khi thêm vào giỏ.";
+            sizeHint.classList.remove("is-error");
+        }
     });
 });
 

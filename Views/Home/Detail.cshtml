@@ -1,0 +1,37 @@
+@model Shoe
+@using System.Globalization
+@{
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var sizes = new[] { "36", "37", "38", "39", "40", "41", "42", "43", "44" };
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="shell detail-page">
+    <a class="back-link" asp-action="Index" asp-fragment="san-pham">← Quay lại sản phẩm</a>
+    <section class="detail-card" aria-labelledby="product-title">
+        <img class="detail-image" src="~/images/@Model.Image" alt="@Model.Name" />
+        <div class="detail-info">
+            <span class="category">ID @Model.Id · @Model.Category</span>
+            <h1 id="product-title">@Model.Name</h1>
+            <p class="detail-description">@Model.Description</p>
+            <div class="detail-price">
+                @await Html.PartialAsync("_PriceDisplay", new PriceDisplayModel(Model.OldPrice, Model.Price))
+            </div>
+            <fieldset class="size-picker">
+                <legend>Chọn size</legend>
+                <div class="size-options">
+                    @foreach (var size in sizes)
+                    {
+                        var sizeId = $"size-{size}";
+                        <input id="@sizeId" type="radio" name="shoe-size" value="@size" />
+                        <label for="@sizeId">@size</label>
+                    }
+                </div>
+                <p id="size-hint" class="size-hint" aria-live="polite">Vui lòng chọn size trước khi thêm vào giỏ.</p>
+            </fieldset>
+            <div class="detail-prices">
+                @await Html.PartialAsync("_AddToCartButton", new AddToCartButtonModel(Model.Id, Model.Name, Model.Price, "shoe-size"))
+            </div>
+        </div>
+    </section>
+</section>

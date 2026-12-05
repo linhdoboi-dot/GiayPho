@@ -1,0 +1,16 @@
+@model PriceDisplayModel
+@using System.Globalization
+@{
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var discountPercent = Model.OldPrice > Model.Price
+        ? Math.Round((1 - (double)Model.Price / Model.OldPrice) * 100)
+        : 0;
+}
+<div class="price-display">
+    <strong class="current-price">@Model.Price.ToString("N0", culture) ₫</strong>
+    <del class="old-price">@Model.OldPrice.ToString("N0", culture) ₫</del>
+    @if (discountPercent > 0)
+    {
+        <span class="discount">@discountPercent% off</span>
+    }
+</div>

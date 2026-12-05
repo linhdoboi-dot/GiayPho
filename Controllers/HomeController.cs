@@ -62,5 +62,11 @@ public class HomeController : Controller
             categories, search, category, sort, page, pageCount, total));
     }
 
+    public IActionResult Detail(int id)
+    {
+        var shoe = Catalog.FirstOrDefault(item => item.Id == id);
+        return shoe is null ? NotFound() : View(shoe);
+    }
+
     public IActionResult Error() => View(new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
 }

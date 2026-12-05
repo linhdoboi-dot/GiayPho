@@ -1,0 +1,11 @@
+@model AddToCartButtonModel
+<button class="add-to-cart-button" type="button"
+        data-add="@Model.ProductId"
+        data-name="@Model.ProductName"
+        data-price="@Model.Price"
+        @if (Model.SizeTarget is not null)
+        {
+            <text>data-size-target="@Model.SizeTarget"</text>
+        }>
+    Thêm vào giỏ
+</button>

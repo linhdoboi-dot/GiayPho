@@ -46,17 +46,15 @@
         @foreach (var shoe in Model.Shoes)
         {
             <article class="product">
-                <img src="~/images/@shoe.Image" alt="@shoe.Name" loading="lazy" />
+                <a class="product-image-link" asp-action="Detail" asp-route-id="@shoe.Id" aria-label="Xem chi tiết @shoe.Name">
+                    <img src="~/images/@shoe.Image" alt="@shoe.Name" loading="lazy" />
+                </a>
                 <div class="product-info">
                     <span class="category">ID @shoe.Id · @shoe.Category</span>
-                    <h3>@shoe.Name</h3>
+                    <h3><a asp-action="Detail" asp-route-id="@shoe.Id">@shoe.Name</a></h3>
                     <p class="product-description">@shoe.Description</p>
-                    <div class="product-actions">
-                        <div class="product-prices">
-                            <span class="old-price">Giá cũ <del>@shoe.OldPrice.ToString("N0", culture) ₫</del></span>
-                            <strong>Giá mới @shoe.Price.ToString("N0", culture) ₫</strong>
-                        </div>
-                        <button type="button" data-add="@shoe.Id" data-name="@shoe.Name" data-price="@shoe.Price">Thêm vào giỏ</button>
+                    <div class="product-prices">
+                        @await Html.PartialAsync("_PriceDisplay", new PriceDisplayModel(shoe.OldPrice, shoe.Price))
                     </div>
                 </div>
             </article>
