@@ -4,30 +4,99 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] ?? "Giày Phố | Cửa hàng giày")</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @{ var isAdminArea = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Admin", StringComparison.OrdinalIgnoreCase); }
+    @if (!isAdminArea)
+    {
     <header class="site-header">
         <div class="shell header-inner">
             <a class="logo" asp-controller="Home" asp-action="Index">GIÀY<span>PHỐ</span><i></i></a>
-            <nav aria-label="Điều hướng chính"><a href="/#san-pham">Sản phẩm</a></nav>
-            <button id="open-cart" class="cart-button" type="button">Giỏ hàng <span id="cart-count">0</span></button>
+            <div class="header-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="account-name">@User.Identity.Name</span>
+                }
+                @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
+                {
+                    <a id="open-cart" class="cart-button" asp-controller="Cart" asp-action="Index">Giỏ hàng <span id="cart-count">0</span></a>
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                        <button class="icon-button logout-icon" type="submit" title="Đăng xuất" aria-label="Đăng xuất">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9" /></svg>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a class="account-link account-auth" asp-controller="Auth" asp-action="Login">Đăng nhập / Đăng ký</a>
+                    <a id="open-cart" class="cart-button" asp-controller="Cart" asp-action="Index">Giỏ hàng <span id="cart-count">0</span></a>
+                }
+            </div>
         </div>
     </header>
-    <main>@RenderBody()</main>
-    <footer class="site-footer">
-        <div class="shell"><span class="logo">GIÀY<span>PHỐ</span><i></i></span><span>Đồ án Phát triển web</span></div>
-    </footer>
-    <dialog id="cart">
-        <div class="cart-heading">
-            <h2>Giỏ hàng</h2>
-            <form method="dialog"><button type="submit">Đóng</button></form>
+    }
+    <main class="@(isAdminArea ? "admin-main" : "")">
+        @if (isAdminArea)
+        {
+            <div class="admin-layout">
+                <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
+                    <a class="admin-sidebar-brand" asp-controller="Admin" asp-action="Dashboard"><span class="logo">GIÀY<span>PHỐ</span><i></i></span><span class="admin-divider">|</span><strong>Admin</strong></a>
+                    <nav class="admin-sidebar-nav">
+                        <a class="@(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Dashboard"><span>⌂</span>Tổng quan</a>
+                        <a class="@(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Index"><span>▦</span>Sản phẩm</a>
+                        <a class="@(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Create"><span>＋</span>Thêm sản phẩm</a>
+                    </nav>
+                    <div class="admin-sidebar-bottom">
+                        <a asp-controller="Home" asp-action="Index"><span>↗</span>Về cửa hàng</a>
+                        <form asp-controller="Auth" asp-action="Logout" method="post"><button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9" /></svg>Đăng xuất</button></form>
+                    </div>
+                </aside>
+                <div class="admin-layout-content">@RenderBody()</div>
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
+    </main>
+    @if (User.IsInRole("Admin") && !isAdminArea)
+    {
+        <div class="admin-view-banner" role="status">
+            <span><strong>Chế độ xem</strong> · Bạn đang xem storefront với quyền admin.</span>
+            <a asp-controller="Admin" asp-action="Dashboard">Về quản trị</a>
         </div>
-        <div id="cart-items"></div>
-        <div class="cart-heading cart-summary"><strong>Tạm tính</strong><strong id="cart-total"></strong></div>
-        <button id="clear-cart" type="button">Xóa sạch giỏ hàng</button>
-    </dialog>
+    }
+    @if (!isAdminArea
+        && !string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Auth", StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Checkout", StringComparison.OrdinalIgnoreCase))
+    {
+        <footer class="site-footer">
+            <div class="shell"><span class="logo">GIÀY<span>PHỐ</span><i></i></span><span>Đồ án Phát triển web</span></div>
+        </footer>
+    }
     <p id="cart-message" class="sr-only" role="status"></p>
+    <div id="add-cart-toast" class="toast add-cart-toast border-0 shadow-lg" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast-header">
+            <span class="toast-success-icon" aria-hidden="true">✓</span>
+            <strong class="me-auto">Đã thêm vào giỏ</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button>
+        </div>
+        <div class="toast-body">
+            <p id="add-cart-toast-item" class="mb-3"></p>
+            <a id="toast-open-cart" class="button primary w-100" asp-controller="Cart" asp-action="Index">Xem giỏ hàng</a>
+        </div>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+@model AdminProductListViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Quản trị sản phẩm";
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<section class="shell admin-page" aria-labelledby="admin-title">
+    <div class="admin-heading">
+        <div>
+            <span class="category">Khu vực quản trị</span>
+            <h1 id="admin-title">Quản lý sản phẩm</h1>
+            <p>@Model.Total sản phẩm trong cửa hàng.</p>
+        </div>
+        <a class="button primary" asp-action="Create">Thêm sản phẩm</a>
+    </div>
+
+    @if (TempData["AdminMessage"] is string message)
+    {
+        <div class="admin-alert" role="status">@message</div>
+    }
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var shoe in Model.Products)
+            {
+                <tr>
+                    <td>
+                        <div class="admin-product-cell">
+                            <img src="~/images/@shoe.Image" alt="@shoe.Name" />
+                            <div><strong>@shoe.Name</strong><span>ID @shoe.Id</span></div>
+                        </div>
+                    </td>
+                    <td>@shoe.Category</td>
+                    <td>@shoe.Price.ToString("N0", culture) đ</td>
+                    <td>
+                        <div class="admin-actions">
+                            <a class="button" asp-action="Edit" asp-route-id="@shoe.Id">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@shoe.Id" method="post" onsubmit="return confirm('Xóa sản phẩm này?');">
+                                <button class="button admin-delete-button" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.PageCount > 1)
+    {
+        <nav class="pagination" aria-label="Phân trang sản phẩm">
+            @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
+            {
+                <a class="@(pageNumber == Model.Page ? "active" : "")" asp-action="Index" asp-route-page="@pageNumber">@pageNumber</a>
+            }
+        </nav>
+    }
+</section>

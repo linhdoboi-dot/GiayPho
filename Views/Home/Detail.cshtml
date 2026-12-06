@@ -3,6 +3,7 @@
 @{
     var culture = CultureInfo.GetCultureInfo("vi-VN");
     var sizes = new[] { "36", "37", "38", "39", "40", "41", "42", "43", "44" };
+    var isAdmin = User.IsInRole("Admin");
     ViewData["Title"] = Model.Name;
 }
 
@@ -17,20 +18,27 @@
             <div class="detail-price">
                 @await Html.PartialAsync("_PriceDisplay", new PriceDisplayModel(Model.OldPrice, Model.Price))
             </div>
-            <fieldset class="size-picker">
-                <legend>Chọn size</legend>
-                <div class="size-options">
-                    @foreach (var size in sizes)
-                    {
-                        var sizeId = $"size-{size}";
-                        <input id="@sizeId" type="radio" name="shoe-size" value="@size" />
-                        <label for="@sizeId">@size</label>
-                    }
-                </div>
-                <p id="size-hint" class="size-hint" aria-live="polite">Vui lòng chọn size trước khi thêm vào giỏ.</p>
+            <fieldset class="size-picker" disabled="@(isAdmin ? "disabled" : null)">
+                    <legend>Chọn size</legend>
+                    <div class="size-options">
+                        @foreach (var size in sizes)
+                        {
+                            var sizeId = $"size-{size}";
+                            <input id="@sizeId" type="radio" name="shoe-size" value="@size" />
+                            <label for="@sizeId">@size</label>
+                        }
+                    </div>
+                    <p id="size-hint" class="size-hint" aria-live="polite">Vui lòng chọn size trước khi thêm vào giỏ.</p>
             </fieldset>
             <div class="detail-prices">
-                @await Html.PartialAsync("_AddToCartButton", new AddToCartButtonModel(Model.Id, Model.Name, Model.Price, "shoe-size"))
+                @if (isAdmin)
+                {
+                    <button class="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button>
+                }
+                else
+                {
+                    @await Html.PartialAsync("_AddToCartButton", new AddToCartButtonModel(Model.Id, Model.Name, Model.Price, "shoe-size", Model.Image))
+                }
             </div>
         </div>
     </section>

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<section class="shell cart-page" aria-labelledby="cart-title">
+    <a class="back-link" asp-controller="Home" asp-action="Index" asp-fragment="san-pham">← Tiếp tục mua sắm</a>
+    <div class="cart-layout">
+        <div class="cart-items-section">
+            <div class="cart-page-heading">
+                <h1 id="cart-title">Giỏ hàng</h1>
+            </div>
+            <div class="cart-section-heading">
+                <span id="cart-page-count" class="cart-page-count"></span>
+                <button id="clear-cart" class="cart-clear-button" type="button">Xóa hết</button>
+            </div>
+            <div id="cart-items" class="cart-page-items"></div>
+        </div>
+        <aside class="order-summary" aria-labelledby="order-summary-title">
+            <h2 id="order-summary-title">Tóm tắt đơn hàng</h2>
+            <div class="cart-summary-line"><span>Tạm tính</span><strong id="cart-total"></strong></div>
+            <button class="button primary cart-checkout-button" type="button"
+                    data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")"
+                    data-login-url="@Url.Action("Login", "Auth", new { returnUrl = "/Checkout/Success" })"
+                    disabled>
+                Thanh toán
+            </button>
+        </aside>
+    </div>
+</section>

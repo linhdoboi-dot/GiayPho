@@ -1,0 +1,28 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+<section class="shell auth-page container-fluid">
+    <div class="auth-card">
+        <h1>Đăng ký</h1>
+        <p class="auth-lead">Tạo tài khoản để lưu thông tin và mua giày nhanh hơn.</p>
+        <form asp-action="Register" method="post" class="auth-form needs-validation">
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <label asp-for="DisplayName">Họ tên</label>
+            <input asp-for="DisplayName" class="form-control" autocomplete="name" autofocus />
+            <span asp-validation-for="DisplayName" class="field-error"></span>
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email" class="field-error"></span>
+            <label asp-for="Password">Mật khẩu</label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="field-error"></span>
+            <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            <button class="button primary auth-submit" type="submit">Tạo tài khoản</button>
+        </form>
+        <p class="auth-switch">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

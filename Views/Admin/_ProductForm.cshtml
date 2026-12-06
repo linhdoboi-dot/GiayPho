@@ -1,0 +1,38 @@
+@model ProductFormModel
+<div asp-validation-summary="ModelOnly" class="form-error"></div>
+<div class="admin-form-grid">
+    <div class="admin-form-field admin-form-wide">
+        <label asp-for="Name">Tên sản phẩm</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="admin-form-field">
+        <label asp-for="Category">Danh mục</label>
+        <input asp-for="Category" class="form-control" placeholder="Sneaker" />
+        <span asp-validation-for="Category" class="field-error"></span>
+    </div>
+    <div class="admin-form-field">
+        <label asp-for="ImageFile">Ảnh sản phẩm</label>
+        <input asp-for="ImageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" />
+        @if (!string.IsNullOrWhiteSpace(Model.Image))
+        {
+            <small class="admin-current-image">Ảnh hiện tại: @Model.Image</small>
+        }
+        <span asp-validation-for="ImageFile" class="field-error"></span>
+    </div>
+    <div class="admin-form-field">
+        <label asp-for="OldPrice">Giá cũ</label>
+        <input asp-for="OldPrice" class="form-control" type="number" min="1" />
+        <span asp-validation-for="OldPrice" class="field-error"></span>
+    </div>
+    <div class="admin-form-field">
+        <label asp-for="Price">Giá bán</label>
+        <input asp-for="Price" class="form-control" type="number" min="1" />
+        <span asp-validation-for="Price" class="field-error"></span>
+    </div>
+    <div class="admin-form-field admin-form-wide">
+        <label asp-for="Description">Mô tả</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+</div>

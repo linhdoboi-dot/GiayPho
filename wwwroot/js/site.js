@@ -1,19 +1,35 @@
 const cartKey = "giaypho-demo-cart";
-const dialog = document.querySelector("#cart");
 const cartItems = document.querySelector("#cart-items");
 const cartCount = document.querySelector("#cart-count");
 const cartTotal = document.querySelector("#cart-total");
+const cartPageCount = document.querySelector("#cart-page-count");
+const cartSectionHeading = document.querySelector(".cart-section-heading");
+const cartCheckout = document.querySelector(".cart-checkout-button");
 const cartMessage = document.querySelector("#cart-message");
 const clearCart = document.querySelector("#clear-cart");
+const addCartToastElement = document.querySelector("#add-cart-toast");
+const addCartToastItem = document.querySelector("#add-cart-toast-item");
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
+const addCartToast = addCartToastElement && window.bootstrap
+    ? bootstrap.Toast.getOrCreateInstance(addCartToastElement, { delay: 5000 })
+    : null;
 
 let cart = JSON.parse(sessionStorage.getItem(cartKey) ?? "{}");
 
 function renderCart() {
     const items = Object.values(cart);
-    cartCount.textContent = items.reduce((sum, item) => sum + item.quantity, 0);
-    cartTotal.textContent = money.format(items.reduce((sum, item) => sum + item.price * item.quantity, 0));
-    clearCart.disabled = items.length === 0;
+    const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+    if (cartCount) cartCount.textContent = totalQuantity;
+    if (cartPageCount) cartPageCount.textContent = `${totalQuantity} sản phẩm`;
+    if (cartSectionHeading) cartSectionHeading.hidden = items.length === 0;
+    if (cartTotal) cartTotal.textContent = money.format(items.reduce((sum, item) => sum + item.price * item.quantity, 0));
+    if (clearCart) {
+        clearCart.hidden = items.length === 0;
+        clearCart.disabled = items.length === 0;
+    }
+    if (cartCheckout) cartCheckout.disabled = items.length === 0;
+    if (!cartItems) return;
+    cartItems.classList.toggle("is-empty", items.length === 0);
     cartItems.replaceChildren();
 
     if (items.length === 0) {
@@ -26,30 +42,54 @@ function renderCart() {
     for (const item of items) {
         const row = document.createElement("div");
         row.className = "cart-row";
+        const image = document.createElement("img");
+        image.className = "cart-item-image";
+        image.src = item.image ? `/images/${item.image}` : "/images/hero.jpg";
+        image.alt = item.name;
+        const details = document.createElement("div");
+        details.className = "cart-item-details";
         const name = document.createElement("strong");
         name.textContent = item.size ? `${item.name} · Size ${item.size}` : item.name;
-        const quantity = document.createElement("input");
-        quantity.type = "number";
-        quantity.min = "1";
-        quantity.max = "99";
-        quantity.value = item.quantity;
+        details.append(name);
+        const price = document.createElement("span");
+        price.className = "cart-item-price";
+        price.textContent = money.format(item.price);
+        const quantity = document.createElement("div");
+        quantity.className = "quantity-stepper";
         quantity.setAttribute("aria-label", `Số lượng ${item.name}`);
-        quantity.addEventListener("change", () => {
-            item.quantity = Math.min(99, Math.max(1, Math.trunc(quantity.valueAsNumber || 1)));
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        if (item.quantity === 1) {
+            decrease.className = "quantity-stepper-button quantity-delete";
+            decrease.setAttribute("aria-label", `Xóa ${item.name}`);
+            decrease.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8v10m4-10v10m4-10v10M5 6h14M10 3h4l1 3H9l1-3Zm-3 3 1 14h8l1-14" /></svg>';
+        } else {
+            decrease.className = "quantity-stepper-button quantity-decrease";
+            decrease.setAttribute("aria-label", `Giảm số lượng ${item.name}`);
+        }
+        const quantityValue = document.createElement("span");
+        quantityValue.textContent = item.quantity;
+        quantityValue.setAttribute("aria-live", "polite");
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.className = "quantity-stepper-button quantity-increase";
+        increase.setAttribute("aria-label", `Tăng số lượng ${item.name}`);
+        decrease.addEventListener("click", () => {
+            if (item.quantity === 1) {
+                delete cart[item.id];
+            } else {
+                item.quantity -= 1;
+            }
             saveCart();
-            cartItems.querySelector(`[data-quantity="${item.id}"]`)?.focus();
         });
-        quantity.dataset.quantity = item.id;
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Xóa";
-        remove.setAttribute("aria-label", `Xóa ${item.name}`);
-        remove.addEventListener("click", () => {
-            delete cart[item.id];
-            saveCart();
-            dialog.querySelector("button").focus();
+        increase.addEventListener("click", () => {
+            if (item.quantity < 99) {
+                item.quantity += 1;
+                saveCart();
+            }
         });
-        row.append(name, quantity, remove);
+        quantity.append(decrease, quantityValue, increase);
+        row.append(image, details, price, quantity);
         cartItems.append(row);
     }
 }
@@ -61,7 +101,7 @@ function saveCart() {
 
 document.querySelectorAll("[data-add]").forEach(button => {
     button.addEventListener("click", () => {
-        const { add: productId, name, price, sizeTarget } = button.dataset;
+        const { add: productId, name, price, sizeTarget, image } = button.dataset;
         const size = sizeTarget
             ? document.querySelector(`input[name="${sizeTarget}"]:checked`)?.value
             : undefined;
@@ -77,11 +117,15 @@ document.querySelectorAll("[data-add]").forEach(button => {
         }
 
         const id = size ? `${productId}-${size}` : productId;
-        const item = cart[id] ?? { id, productId, name, size, price: Number(price), quantity: 0 };
+        const item = cart[id] ?? { id, productId, name, size, price: Number(price), image, quantity: 0 };
         item.quantity = Math.min(99, item.quantity + 1);
         cart[id] = item;
         saveCart();
         cartMessage.textContent = `${item.name}${item.size ? ` · Size ${item.size}` : ""} · ${item.quantity} đôi trong giỏ.`;
+        if (addCartToastItem) {
+            addCartToastItem.textContent = `${item.name}${item.size ? ` · Size ${item.size}` : ""} đã được thêm vào giỏ.`;
+        }
+        addCartToast?.show();
     });
 });
 
@@ -95,10 +139,21 @@ document.querySelectorAll('input[name="shoe-size"]').forEach(input => {
     });
 });
 
-document.querySelector("#open-cart").addEventListener("click", () => dialog.showModal());
-clearCart.addEventListener("click", () => {
+clearCart?.addEventListener("click", () => {
     cart = {};
     saveCart();
-    dialog.querySelector("button").focus();
 });
+
+cartCheckout?.addEventListener("click", () => {
+    if (cartCheckout.dataset.authenticated !== "true") {
+        window.location.assign(cartCheckout.dataset.loginUrl);
+        return;
+    }
+    window.location.assign("/Checkout/Success");
+});
+
+if (window.location.pathname === "/Checkout/Success") {
+    cart = {};
+    sessionStorage.removeItem(cartKey);
+}
 renderCart();
