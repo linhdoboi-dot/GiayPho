@@ -1,21 +1,26 @@
 # Giày Phố
 
-Website bán giày dùng ASP.NET Core MVC (.NET 10), Bootstrap 5.3.3 và SQLite. Sản phẩm, tài khoản, đơn hàng và chi tiết đơn được lưu trong cùng database SQLite; ảnh là file tĩnh cục bộ có đường dẫn trong bảng sản phẩm.
+Website bán giày dùng ASP.NET Core MVC (.NET 10), Bootstrap 5.3.3, Entity Framework Core 10 và Microsoft SQL Server. Sản phẩm, tài khoản, đơn hàng và chi tiết đơn được lưu trong SQL Server; ảnh là file tĩnh cục bộ có đường dẫn trong bảng sản phẩm.
 
 ## Chạy ứng dụng
 
-Cần **.NET SDK 10**. Trong thư mục project:
+Cần **.NET SDK 10** và một SQL Server có thể truy cập từ máy chạy ứng dụng. Trên macOS, dùng SQL Server/Azure SQL trên máy chủ hoặc dịch vụ tương thích; SQL Server không chạy native trên macOS. Không commit connection string hay mật khẩu.
+
+Lưu connection string riêng cho project bằng .NET User Secrets:
 
 ```sh
 dotnet restore
+dotnet user-secrets set "ConnectionStrings:GiayPho" "Server=YOUR_SERVER;Database=GiayPho;User Id=YOUR_USER;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=True"
 dotnet run --launch-profile http
 ```
+
+Thay `YOUR_SERVER`, `YOUR_USER`, `YOUR_PASSWORD` bằng thông tin SQL Server của bạn. Có thể dùng biến môi trường `ConnectionStrings__GiayPho` thay cho User Secrets. Tài khoản SQL cần quyền tạo bảng; nếu database `GiayPho` chưa tồn tại, EF Core sẽ tạo database khi tài khoản có quyền tương ứng.
 
 Giữ cửa sổ Terminal mở khi sử dụng website. Nhấn `Ctrl+C` để dừng.
 
 ## Live preview
 
-Sau khi chạy ứng dụng ở trên, nhấp để mở trang đang chạy:
+Sau khi đã cấu hình `ConnectionStrings:GiayPho` và chạy ứng dụng thành công, nhấp để mở trang đang chạy:
 
 - [Mở storefront](http://localhost:5000/)
 - [Mở trang Admin](http://localhost:5000/Admin)
@@ -23,7 +28,7 @@ Sau khi chạy ứng dụng ở trên, nhấp để mở trang đang chạy:
 - [Mở báo cáo doanh thu](http://localhost:5000/Admin/Revenue)
 - [Mở UI components](http://localhost:5000/components.html)
 
-Các link này là **live local preview**, hoạt động khi server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Admin cần đăng nhập để vào các trang quản trị.
+Các link này là **live local preview**, chỉ hoạt động khi ứng dụng kết nối được SQL Server và server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Admin cần đăng nhập để vào các trang quản trị.
 
 Trên macOS có thể nhấp đúp [Chay-GiayPho.command](./Chay-GiayPho.command). Script ưu tiên SDK do dotnetup cài trong thư mục người dùng, sau đó dùng `dotnet` trên PATH. Nếu máy có nhiều SDK, chọn SDK 10 để chạy project.
 
@@ -33,13 +38,13 @@ Build:
 dotnet build
 ```
 
-Tài khoản demo cục bộ (được tạo trong bảng `Accounts` nếu chưa tồn tại):
+Tài khoản demo (được tạo trong bảng SQL Server `Accounts` nếu chưa tồn tại):
 
 - Admin: `admin@giaypho.local` / `Admin@123`
 - Khách hàng 1: `customer1@giaypho.local` / `Customer@123`
 - Khách hàng 2: `customer2@giaypho.local` / `Customer@123`
 
-Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQLite; mật khẩu rõ không được lưu. Khi nâng cấp từ bản cũ, ứng dụng nhập tài khoản từ `App_Data/users.json` một lần nếu bảng `Accounts` còn trống; file JSON cũ được giữ nguyên làm bản sao, các lần đăng nhập/đăng ký sau dùng SQLite. Đây là mật khẩu mẫu để chạy local; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
+Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQL Server; mật khẩu rõ không được lưu. Khi khởi động SQL Server database mới, ứng dụng nhập account từ `App_Data/users.json` (nếu có) khi bảng `Accounts` còn trống, sau đó tạo account demo còn thiếu. Đây là mật khẩu mẫu; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
 
 ## Chức năng hiện có
 
@@ -51,7 +56,7 @@ Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tê
 - Sắp xếp giá tăng hoặc giảm; phân trang giữ các điều kiện đang dùng.
 - Chọn size, thêm giỏ, tăng/giảm số lượng, xóa từng sản phẩm hoặc xóa giỏ. Giảm từ số lượng 1 chuyển thành thao tác xóa.
 - Giỏ hàng lưu trong `sessionStorage` của trình duyệt. Khách chưa đăng nhập được chuyển tới đăng nhập khi thanh toán.
-- Khi thanh toán demo, server kiểm tra sản phẩm/size/số lượng, tự lấy giá hiện tại từ database và lưu đơn cùng chi tiết vào SQLite. Giỏ hàng được xóa sau khi tạo đơn thành công.
+- Khi thanh toán demo, server kiểm tra sản phẩm/size/số lượng, tự lấy giá hiện tại từ SQL Server và lưu đơn cùng chi tiết. Giỏ hàng được xóa sau khi tạo đơn thành công.
 - Đây chưa phải cổng thanh toán thật: đơn mới được tạo ở trạng thái **Mới**, không có thu tiền trực tuyến.
 
 ### Quản trị
@@ -79,32 +84,24 @@ Size hiện là **danh sách size có bán**, chưa có tồn kho từng size. A
 
 ## Lưu trữ dữ liệu
 
-Hiện sử dụng **SQLite qua Microsoft.Data.Sqlite**, chưa dùng Entity Framework hoặc SQL Server.
+Ứng dụng dùng **Entity Framework Core 10 với SQL Server provider** (`Microsoft.EntityFrameworkCore.SqlServer`). `GiayPhoDbContext` ánh xạ các entity vào database SQL Server được chọn trong connection string `ConnectionStrings:GiayPho`.
 
 | Dữ liệu | Nơi lưu |
 |---|---|
-| Sản phẩm | `App_Data/products.db` |
-| Size sản phẩm | Bảng `ProductSizes` trong cùng database |
-| Đơn hàng và chi tiết | Bảng `Orders` và `OrderItems` trong cùng database |
-| Tài khoản và role | Bảng `Accounts` trong `App_Data/products.db` |
-| Đường dẫn ảnh sản phẩm | Cột `Products.Image` trong SQLite |
+| Sản phẩm | Bảng `dbo.Products` trong SQL Server |
+| Size sản phẩm | Bảng `dbo.ProductSizes` trong cùng database |
+| Đơn hàng và chi tiết | Bảng `dbo.Orders` và `dbo.OrderItems` |
+| Tài khoản và role | Bảng `dbo.Accounts` |
+| Đường dẫn ảnh sản phẩm | Cột `dbo.Products.Image` |
 | Nội dung ảnh | File tĩnh trong [wwwroot/images](./wwwroot/images) |
 
-Đã kiểm tra database local: **30 sản phẩm**, **30 tên ảnh riêng biệt** và không có sản phẩm thiếu đường dẫn ảnh; cả 30 file ảnh tương ứng đều tồn tại trong `wwwroot/images`. SQLite có **3 tài khoản** (1 Admin, 2 User/khách hàng) và các bảng đơn hàng. Kết quả kiểm tra được tạo sau khi ứng dụng khởi tạo database; database cá nhân không nằm trong Git.
+Khi khởi động, EF Core tạo database/schema nếu chưa có; [Seed.sql](./Database/Seed.sql) được áp dụng idempotent để nạp **30 sản phẩm**, size và **10 đơn demo**. `UserStore` tạo 1 Admin và 2 khách hàng trong `Accounts` nếu chưa có, và hash mật khẩu trước khi lưu. Trên SQL Server mới, seed sẽ cho 30 product rows, mỗi row có một tên ảnh; các file ảnh mẫu được theo dõi trong Git.
 
-Khi chạy ứng dụng, `ProductStore` tạo `Products`/`ProductSizes` và nạp 30 sản phẩm mẫu vào SQLite; mỗi dòng sản phẩm chứa một tên file ảnh trong cột `Products.Image`. `OrderStore` áp dụng [Orders.sql](./Database/Orders.sql) để tạo bảng `Accounts`, `Orders`, `OrderItems` và thêm 10 đơn demo gần ngày hiện tại. `UserStore` lưu/đọc account trong `Accounts`, đồng thời tạo bổ sung 1 admin và 2 khách hàng demo nếu chưa tồn tại. Các đơn mẫu có đủ bốn trạng thái và chi tiết sản phẩm. Seed idempotent, không tạo trùng khi khởi động lại.
+Schema đầy đủ và quan hệ SQL Server được mô tả trong [Schema.sql](./Database/Schema.sql); ứng dụng tạo schema từ model EF Core bằng `EnsureCreated` khi khởi động. [Verify.sql](./Database/Verify.sql) kiểm tra số account, sản phẩm, ảnh tham chiếu và đơn hàng. Orders demo có đủ bốn trạng thái; seed không nhân đôi dữ liệu khi khởi động lại.
 
-Xóa sản phẩm sẽ xóa size liên quan; chi tiết đơn giữ tên/giá sản phẩm dạng snapshot. Database chứa thông tin và đường dẫn ảnh, còn bytes của ảnh được phục vụ từ thư mục web tĩnh thay vì lưu BLOB trong SQLite. `Database/Orders.sql` được nhúng vào ứng dụng và chạy khi khởi động. Schema sản phẩm và seed 30 dòng hiện được quản lý trong `Services/ProductStore.cs`/`Services/ProductSeed.cs`; account, product, order và order-item records đều được lưu trong cùng SQLite, chưa dùng Entity Framework hay SQL Server.
+Xóa sản phẩm sẽ xóa size liên quan; chi tiết đơn giữ tên/giá sản phẩm dạng snapshot và ProductId thành NULL. SQL Server lưu đường dẫn ảnh, còn bytes ảnh được phục vụ từ `wwwroot/images` thay vì lưu BLOB. Mỗi sản phẩm mẫu có một ảnh riêng; ảnh admin tải lên là file riêng trong thư mục đó.
 
-Các bước chuyển dữ liệu tự chạy theo `PRAGMA user_version`:
-
-1. Khởi tạo schema và 30 sản phẩm mẫu.
-2. Bổ sung thương hiệu còn trống hoặc “Chưa cập nhật” của sản phẩm mẫu, đối chiếu ID/tên/ảnh; giữ thương hiệu đã sửa.
-3. Đổi danh mục “Lifestyle / Đi hằng ngày” thành “Lifestyle”.
-
-Thương hiệu mẫu gồm Nike, Adidas, Puma, New Balance, Vans, Converse, Jordan và Khác. Dữ liệu giới tính cũ chưa xác định được giữ là “Chưa cập nhật” để sửa trong admin.
-
-Database SQLite được loại khỏi Git; source code tự tạo schema, tài khoản demo, sản phẩm demo và đơn demo khi chạy trên máy mới. Chạy [Verify.sql](./Database/Verify.sql) để xem số account/sản phẩm/đơn và kiểm tra tham chiếu ảnh trong SQL; để kiểm tra bytes của ảnh, đối chiếu các giá trị `Products.Image` với các file trong `wwwroot/images`. Ảnh mẫu được theo dõi trong Git; ảnh admin tải lên là file riêng trong `wwwroot/images`. Để sao lưu hoặc chuyển máy, dừng ứng dụng rồi sao chép `App_Data/products.db` và ảnh đã tải lên. Không ghi đè database đang được sử dụng.
+Database SQLite cũ trong `App_Data/products.db` **không tự động được nhập** vào SQL Server; sản phẩm/đơn hàng đã chỉnh sửa ở database cũ cần được export/import riêng nếu muốn giữ. Account từ `App_Data/users.json` được nhập một lần theo mô tả trên. SQL Server database không được commit lên Git. Hãy sao lưu SQL Server và các ảnh tải lên; [Verify.sql](./Database/Verify.sql) kiểm tra dữ liệu sau seed.
 
 ## Component và quy ước UI
 
@@ -134,7 +131,7 @@ Gallery có 5 ô **Default, Hover, Pressed, Focus, Disabled** cho từng loại 
 
 ## Tình trạng so với yêu cầu đồ án
 
-Yêu cầu môn học có thể yêu cầu .NET Core MVC, Entity Framework và SQL Server. Bản hiện tại dùng MVC và SQLite, nên cần xác nhận với giảng viên liệu SQLite có được chấp nhận. Các phần còn cần triển khai/đối chiếu:
+Yêu cầu môn học sử dụng .NET Core MVC, Entity Framework và SQL Server. Bản hiện tại đã dùng EF Core/SQL Server; các phần còn cần triển khai/đối chiếu:
 
-- Nếu bắt buộc, chuyển lưu trữ sang Entity Framework/SQL Server và xác nhận quy trình nộp database.
-- Kiểm tra toàn bộ luồng khách hàng/admin và chuẩn bị ZIP project, SQL, video thuyết minh theo yêu cầu giảng viên.
+- Cấu hình connection string SQL Server của môi trường triển khai; không đưa secrets vào Git.
+- Kiểm tra toàn bộ luồng với SQL Server thật và chuẩn bị ZIP project, SQL, video thuyết minh theo yêu cầu giảng viên.

@@ -1,10 +1,17 @@
+using GiayPho.Data;
 using GiayPho.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("GiayPho");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException(
+        "Set the SQL Server connection string 'ConnectionStrings:GiayPho' with .NET user-secrets or an environment variable.");
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddDbContextFactory<GiayPhoDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddSingleton<UserStore>();
 builder.Services.AddSingleton<ProductStore>();
 builder.Services.AddSingleton<OrderStore>();
@@ -18,9 +25,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
-_ = app.Services.GetRequiredService<ProductStore>();
-_ = app.Services.GetRequiredService<OrderStore>();
-_ = app.Services.GetRequiredService<UserStore>();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<GiayPhoDbContext>();
+    DatabaseInitializer.Initialize(db);
+    scope.ServiceProvider.GetRequiredService<UserStore>().Initialize(app.Environment.ContentRootPath);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

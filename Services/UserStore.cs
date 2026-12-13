@@ -1,59 +1,60 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using GiayPho.Data;
 using GiayPho.Models;
-using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace GiayPho.Services;
 
-public sealed class UserStore
+public sealed class UserStore(IDbContextFactory<GiayPhoDbContext> contextFactory)
 {
-    private readonly string connectionString;
-
-    public UserStore(IWebHostEnvironment environment)
+    public void Initialize(string contentRootPath)
     {
-        var directory = Path.Combine(environment.ContentRootPath, "App_Data");
-        Directory.CreateDirectory(directory);
-        connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(directory, "products.db"),
-            ForeignKeys = true
-        }.ToString();
+        using var db = contextFactory.CreateDbContext();
+        var legacyPath = Path.Combine(contentRootPath, "App_Data", "users.json");
+        ImportLegacyUsers(db, legacyPath);
 
-        using var connection = Open();
-        ImportLegacyUsers(connection, Path.Combine(directory, "users.json"));
-        EnsureDemoUser(connection, "admin@giaypho.local", "Giày Phố Admin", "Admin@123", "Admin");
-        EnsureDemoUser(connection, "customer1@giaypho.local", "Khách hàng mẫu 1", "Customer@123", "User");
-        EnsureDemoUser(connection, "customer2@giaypho.local", "Khách hàng mẫu 2", "Customer@123", "User");
+        EnsureDemoUser(db, "admin@giaypho.local", "Giày Phố Admin", "Admin@123", "Admin");
+        EnsureDemoUser(db, "customer1@giaypho.local", "Khách hàng mẫu 1", "Customer@123", "User");
+        EnsureDemoUser(db, "customer2@giaypho.local", "Khách hàng mẫu 2", "Customer@123", "User");
+        db.SaveChanges();
     }
 
     public AppUser? FindByEmail(string email)
     {
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT Email, DisplayName, PasswordHash, Role FROM Accounts WHERE Email = $email;";
-        command.Parameters.AddWithValue("$email", email.Trim());
-        using var reader = command.ExecuteReader();
-        return reader.Read()
-            ? new AppUser
+        using var db = contextFactory.CreateDbContext();
+        var account = db.Accounts.AsNoTracking().SingleOrDefault(item => item.Email == email.Trim());
+        return account is null
+            ? null
+            : new AppUser
             {
-                Email = reader.GetString(0),
-                DisplayName = reader.GetString(1),
-                PasswordHash = reader.GetString(2),
-                Role = reader.GetString(3)
-            }
-            : null;
+                Email = account.Email,
+                DisplayName = account.DisplayName,
+                PasswordHash = account.PasswordHash,
+                Role = account.Role
+            };
     }
 
     public bool Add(AppUser user)
     {
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
-            VALUES ($email, $displayName, $passwordHash, $role);
-            """;
-        BindAccount(command, user);
-        return command.ExecuteNonQuery() > 0;
+        using var db = contextFactory.CreateDbContext();
+        if (db.Accounts.Any(item => item.Email == user.Email.Trim())) return false;
+        db.Accounts.Add(new AccountEntity
+        {
+            Email = user.Email.Trim(),
+            DisplayName = user.DisplayName.Trim(),
+            PasswordHash = user.PasswordHash,
+            Role = user.Role
+        });
+        try
+        {
+            db.SaveChanges();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            return false;
+        }
     }
 
     public static string HashPassword(string password)
@@ -81,18 +82,9 @@ public sealed class UserStore
         }
     }
 
-    private SqliteConnection Open()
+    private static void ImportLegacyUsers(GiayPhoDbContext db, string filePath)
     {
-        var connection = new SqliteConnection(connectionString);
-        connection.Open();
-        return connection;
-    }
-
-    private static void ImportLegacyUsers(SqliteConnection connection, string filePath)
-    {
-        using var countCommand = connection.CreateCommand();
-        countCommand.CommandText = "SELECT COUNT(*) FROM Accounts;";
-        if (Convert.ToInt32(countCommand.ExecuteScalar()) > 0 || !File.Exists(filePath)) return;
+        if (db.Accounts.Any() || !File.Exists(filePath)) return;
 
         List<AppUser> legacyUsers;
         try
@@ -104,54 +96,30 @@ public sealed class UserStore
             return;
         }
 
-        using var transaction = connection.BeginTransaction();
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
-            VALUES ($email, $displayName, $passwordHash, $role);
-            """;
-        command.Parameters.Add("$email", SqliteType.Text);
-        command.Parameters.Add("$displayName", SqliteType.Text);
-        command.Parameters.Add("$passwordHash", SqliteType.Text);
-        command.Parameters.Add("$role", SqliteType.Text);
-        foreach (var user in legacyUsers.Where(user =>
-                     !string.IsNullOrWhiteSpace(user.Email) &&
-                     !string.IsNullOrWhiteSpace(user.DisplayName) &&
-                     !string.IsNullOrWhiteSpace(user.PasswordHash) &&
-                     user.Role is "Admin" or "User"))
-        {
-            command.Parameters["$email"].Value = user.Email.Trim();
-            command.Parameters["$displayName"].Value = user.DisplayName.Trim();
-            command.Parameters["$passwordHash"].Value = user.PasswordHash;
-            command.Parameters["$role"].Value = user.Role;
-            command.ExecuteNonQuery();
-        }
-        transaction.Commit();
+        db.Accounts.AddRange(legacyUsers.Where(user =>
+                !string.IsNullOrWhiteSpace(user.Email) &&
+                !string.IsNullOrWhiteSpace(user.DisplayName) &&
+                !string.IsNullOrWhiteSpace(user.PasswordHash) &&
+                user.Role is "Admin" or "User")
+            .Select(user => new AccountEntity
+            {
+                Email = user.Email.Trim(),
+                DisplayName = user.DisplayName.Trim(),
+                PasswordHash = user.PasswordHash,
+                Role = user.Role
+            }));
+        db.SaveChanges();
     }
 
-    private static void EnsureDemoUser(SqliteConnection connection, string email, string displayName, string password, string role)
+    private static void EnsureDemoUser(GiayPhoDbContext db, string email, string displayName, string password, string role)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
-            VALUES ($email, $displayName, $passwordHash, $role);
-            """;
-        BindAccount(command, new AppUser
+        if (db.Accounts.Any(account => account.Email == email)) return;
+        db.Accounts.Add(new AccountEntity
         {
             Email = email,
             DisplayName = displayName,
             PasswordHash = HashPassword(password),
             Role = role
         });
-        command.ExecuteNonQuery();
-    }
-
-    private static void BindAccount(SqliteCommand command, AppUser user)
-    {
-        command.Parameters.AddWithValue("$email", user.Email.Trim());
-        command.Parameters.AddWithValue("$displayName", user.DisplayName.Trim());
-        command.Parameters.AddWithValue("$passwordHash", user.PasswordHash);
-        command.Parameters.AddWithValue("$role", user.Role);
     }
 }

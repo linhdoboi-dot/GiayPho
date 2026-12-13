@@ -54,7 +54,11 @@ public sealed class AuthController(UserStore userStore) : Controller
             PasswordHash = UserStore.HashPassword(model.Password),
             Role = "User"
         };
-        userStore.Add(user);
+        if (!userStore.Add(user))
+        {
+            ModelState.AddModelError(nameof(model.Email), "Email này đã được đăng ký.");
+            return View(model);
+        }
         await SignIn(user, false);
         return RedirectToAction("Index", "Home");
     }
