@@ -1,0 +1,239 @@
+/* GiayPho theme: extend Bootstrap 5.3 components, never replace their behavior. */
+:root {
+    --ink: #1d201c;
+    --muted: #5e645c;
+    --paper: #f9faf6;
+    --line: #dfe3d9;
+    --lime: #d3f457;
+    --shoe-control-width: 56px;
+    --quantity-stepper-width: calc(3 * var(--shoe-control-width) - 2px);
+    --bs-body-font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--paper);
+    --bs-border-color: var(--line);
+    --bs-secondary-color: var(--muted);
+    --bs-primary: #000;
+    --bs-primary-rgb: 0, 0, 0;
+    --bs-link-color: var(--ink);
+    --bs-link-color-rgb: 29, 32, 28;
+    --bs-link-hover-color: var(--muted);
+    --bs-link-hover-color-rgb: 94, 100, 92;
+    --bs-border-radius: 12px;
+    --bs-border-radius-sm: 12px;
+    --bs-border-radius-lg: 12px;
+    --bs-focus-ring-color: rgba(88, 117, 9, .25);
+}
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
+.btn {
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --bs-btn-font-weight: 700;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-y: .625rem;
+    --bs-btn-border-radius: 12px;
+    --bs-btn-focus-box-shadow: 0 0 0 3px rgba(29, 32, 28, .15);
+    --bs-btn-disabled-opacity: .45;
+}
+.btn[hidden] { display: none !important; }
+.btn.size-option { width: var(--shoe-control-width); height: 40px; --bs-btn-padding-y: .375rem; --bs-btn-padding-x: 0; --bs-btn-font-weight: 400; }
+.btn-check:disabled + .size-option-unavailable {
+    color: var(--muted);
+    background-color: #f1f3ed;
+    border-color: var(--line);
+    text-decoration: line-through;
+    opacity: .5;
+}
+.quantity-stepper > .btn, .quantity-stepper > .input-group-text {
+    flex: 0 0 var(--shoe-control-width);
+    width: var(--shoe-control-width);
+    height: 40px;
+    justify-content: center;
+}
+.quantity-stepper > .btn { --bs-btn-font-size: 1.25rem; font-size: var(--bs-btn-font-size); }
+.btn-primary {
+    --bs-btn-color: #fff; --bs-btn-bg: #000; --bs-btn-border-color: #000;
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #30352f; --bs-btn-hover-border-color: #30352f;
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--ink); --bs-btn-active-border-color: var(--ink);
+    --bs-btn-disabled-color: #fff; --bs-btn-disabled-bg: #000; --bs-btn-disabled-border-color: #000;
+    --bs-btn-focus-shadow-rgb: 29, 32, 28;
+}
+/* Brand accent is a Bootstrap .btn variant defined only through button variables. */
+.btn-accent {
+    --bs-btn-color: var(--ink); --bs-btn-bg: var(--lime); --bs-btn-border-color: var(--lime);
+    --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: #bfe842; --bs-btn-hover-border-color: #bfe842;
+    --bs-btn-active-color: var(--ink); --bs-btn-active-bg: #adc642; --bs-btn-active-border-color: #99b12e;
+    --bs-btn-disabled-color: var(--ink); --bs-btn-disabled-bg: var(--lime); --bs-btn-disabled-border-color: var(--lime);
+    --bs-btn-focus-shadow-rgb: 88, 117, 9;
+}
+.btn-outline-secondary {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: var(--ink); --bs-btn-border-color: var(--line);
+    --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: #f1f3ed; --bs-btn-hover-border-color: var(--muted);
+    --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--lime); --bs-btn-active-border-color: #adc642;
+    --bs-btn-disabled-color: var(--muted); --bs-btn-disabled-border-color: var(--line);
+    --bs-btn-focus-shadow-rgb: 88, 117, 9;
+}
+.btn-link {
+    --bs-btn-color: var(--ink);
+    --bs-btn-hover-color: var(--muted);
+    --bs-btn-active-color: #000;
+    --bs-btn-disabled-color: var(--muted);
+    --bs-btn-font-size: 1rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: .625rem;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.btn-link:where(:not(:disabled):not(.disabled)):is(:hover, :active, .active) { text-decoration-thickness: 2px; }
+/* Bootstrap text-danger is an !important utility; retain its semantic red in every state. */
+.btn.text-danger { --bs-btn-hover-color: #b02a37; --bs-btn-active-color: #842029; }
+.btn.text-danger:where(:not(:disabled):not(.disabled)):is(:hover, :focus-visible) { color: var(--bs-btn-hover-color) !important; }
+.btn.text-danger:where(:not(:disabled):not(.disabled)):is(:active, .active) { color: var(--bs-btn-active-color) !important; }
+.btn-icon { width: 54px; height: 54px; padding: .625rem; }
+.btn-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-close {
+    --bs-btn-close-opacity: .7;
+    --bs-btn-close-hover-opacity: 1;
+    --bs-btn-close-focus-opacity: 1;
+    --bs-btn-close-focus-shadow: 0 0 0 3px rgba(29, 32, 28, .15);
+    --close-hover-bg: #f1f3ed;
+    --close-active-bg: var(--line);
+    min-width: 54px;
+    min-height: 54px;
+    border-radius: var(--bs-border-radius);
+    box-sizing: border-box;
+}
+.btn-close:hover:where(:not(:disabled):not(.disabled)) { background-color: var(--close-hover-bg); }
+.btn-close:active:where(:not(:disabled):not(.disabled)) { opacity: 1; background-color: var(--close-active-bg); }
+.btn-close:focus:not(:focus-visible) { box-shadow: none; }
+.form-control, .form-select {
+    --bs-body-bg: #fff;
+    --field-focus-shadow: 0 0 0 0 transparent;
+    min-height: 54px;
+    padding-inline: 20px;
+    border-radius: var(--bs-border-radius);
+}
+.form-control:not(textarea), .form-select { height: 54px; }
+.form-select { padding-right: 44px; background-position: right 20px center; }
+.form-control[type="file"] { padding-block: 0; line-height: 52px; }
+.form-control[type="file"]::file-selector-button {
+    height: 52px;
+    margin-block: 0;
+    padding-block: 0;
+    line-height: inherit;
+    vertical-align: top;
+    margin-left: -20px;
+    margin-right: 20px;
+    padding-inline: 20px;
+}
+.form-control:where(:enabled):where(:not([readonly])):hover,
+.form-select:where(:enabled):hover { border-color: #92988e; }
+.form-control:focus, .form-select:focus {
+    --field-focus-shadow: 0 0 0 0 transparent;
+    border-color: var(--ink);
+    box-shadow: var(--field-focus-shadow);
+}
+/* Keep browser autofill white while retaining the same visible focus indicator. */
+.form-control:is(:autofill, :-webkit-autofill) {
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    box-shadow: inset 0 0 0 100px #fff, var(--field-focus-shadow);
+}
+.form-check-input { --bs-form-check-bg: #fff; }
+.form-check-input:checked { background-color: var(--ink); border-color: var(--ink); }
+.form-check-input:where(:enabled):hover { border-color: #92988e; }
+.form-check-input:checked:hover { border-color: var(--ink); }
+.form-check-input:focus { border-color: var(--ink); box-shadow: none; }
+.form-label { font-weight: 700; margin-bottom: 8px; }
+.form-control.input-validation-error, .form-select.input-validation-error { border-color: var(--bs-form-invalid-border-color); }
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+.form-control:is(.is-invalid, .input-validation-error):focus,
+.form-select:is(.is-invalid, .input-validation-error):focus,
+.was-validated .form-control:invalid:focus,
+.was-validated .form-select:invalid:focus {
+    --field-focus-shadow: 0 0 0 0 transparent;
+    border-color: var(--bs-form-invalid-border-color);
+    box-shadow: var(--field-focus-shadow);
+}
+.validation-summary:empty, .field-validation-valid:empty { display: none !important; }
+.card { --bs-card-border-color: var(--line); --bs-card-border-radius: .75rem; --bs-card-bg: #fff; }
+.card.admin-form { --bs-card-border-width: 0; }
+.card-body { --bs-card-spacer-y: 1.5rem; --bs-card-spacer-x: 1.5rem; }
+.table { --bs-table-bg: #fff; --bs-table-color: var(--ink); --bs-table-border-color: var(--line); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--lime); --bs-nav-pills-link-active-color: var(--ink); }
+.admin-sidebar .nav-pills { --bs-nav-pills-link-active-bg: #eef6d6; }
+.nav { --bs-nav-link-color: var(--muted); --bs-nav-link-hover-color: var(--ink); }
+.list-group { --bs-list-group-border-color: var(--line); --bs-list-group-action-hover-bg: #f1f3ed; }
+.pagination {
+    gap: 8px;
+    --bs-pagination-color: var(--ink); --bs-pagination-border-color: var(--line);
+    --bs-pagination-hover-color: var(--ink); --bs-pagination-hover-bg: #f1f3ed; --bs-pagination-hover-border-color: var(--line);
+    --bs-pagination-active-color: var(--ink); --bs-pagination-active-bg: var(--lime); --bs-pagination-active-border-color: #adc642;
+    --bs-pagination-focus-color: var(--ink); --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.pagination .page-item .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 0;
+    padding: 0;
+    border-radius: 50%;
+}
+.accordion { --bs-accordion-border-color: var(--line); --bs-accordion-active-bg: #f1f3ed; --bs-accordion-active-color: var(--ink); --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
+.accordion-button { font-weight: 700; }
+.offcanvas { --bs-offcanvas-width: 520px; --bs-offcanvas-padding-x: 1.5rem; --bs-offcanvas-padding-y: 1.5rem; --bs-offcanvas-bg: #fff; }
+.offcanvas .accordion { --bs-accordion-bg: #fff; --bs-accordion-active-bg: #fff; }
+.filter-chips .badge {
+    height: 40px;
+    padding: 0 12px;
+    align-items: center;
+    font-size: .875rem;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.filter-chips .btn-close {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+    font-size: .625rem;
+    background-position: center;
+    flex-shrink: 0;
+}
+.modal { --bs-modal-width: 480px; --bs-modal-border-color: var(--line); --bs-modal-border-radius: .75rem; }
+.toast { --bs-toast-padding-x: 20px; --bs-toast-padding-y: 20px; }
+.toast-header { align-items: center; }
+.toast-header .btn-close {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+}
+.badge.text-bg-primary { color: #fff !important; }
+.badge.count-badge {
+    --bs-badge-color: var(--ink);
+    background-color: var(--lime);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+.count-badge[hidden] { display: none !important; }

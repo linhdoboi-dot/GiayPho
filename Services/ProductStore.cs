@@ -1,64 +1,207 @@
 using GiayPho.Models;
+using Microsoft.Data.Sqlite;
 
 namespace GiayPho.Services;
 
 public sealed class ProductStore
 {
-    private readonly List<Shoe> shoes =
-    [
-        new(1, "Metro Sand", "Sneaker", "Giày tông cát, dễ phối cùng quần jeans.", 990000, 890000, "street.jpg"),
-        new(2, "Pace Cloud", "Giày chạy bộ", "Giày chạy bộ tông sáng cho các buổi chạy hằng ngày.", 1340000, 1190000, "run.jpg"),
-        new(3, "Court Chalk", "Sneaker", "Sneaker trắng với kiểu dáng cổ thấp.", 1190000, 990000, "classic.jpg"),
-        new(4, "Campus Color", "Giày đi chơi", "Giày phối nhiều màu cho trang phục thường ngày.", 890000, 790000, "court.jpg"),
-        new(5, "City High", "Giày đi chơi", "Giày cổ cao cho phong cách đường phố.", 1240000, 1090000, "daily.jpg"),
-        new(6, "Red Sprint", "Giày chạy bộ", "Giày chạy bộ màu đỏ nổi bật.", 1490000, 1290000, "hero.jpg"),
-        new(7, "Sunset Street", "Sneaker", "Sneaker phối cam và vàng.", 1350000, 1250000, "s07.jpg"),
-        new(8, "Trail Olive", "Giày chạy bộ", "Giày chạy bộ màu xanh ô liu.", 1540000, 1390000, "s08.jpg"),
-        new(9, "Mono Black", "Sneaker", "Sneaker đen với điểm nhấn trắng.", 1250000, 1050000, "s09.jpg"),
-        new(10, "Skate Burgundy", "Giày đi chơi", "Giày cổ thấp màu đỏ rượu.", 950000, 850000, "s10.jpg"),
-        new(11, "Wave Blue", "Sneaker", "Sneaker phối xanh và hồng.", 1640000, 1490000, "s11.jpg"),
-        new(12, "Derby Walnut", "Giày tây", "Giày tây nâu với dây buộc.", 1790000, 1590000, "s12.jpg"),
-        new(13, "Cloud Mint", "Giày chạy bộ", "Giày chạy bộ trắng phối màu pastel.", 1250000, 1150000, "s13.jpg"),
-        new(14, "Shadow Knit", "Giày chạy bộ", "Giày chạy bộ tông xám đen.", 1340000, 1190000, "s14.jpg"),
-        new(15, "Indoor Strike", "Giày thể thao", "Giày thể thao phối đen, trắng và đỏ.", 1190000, 990000, "s15.jpg"),
-        new(16, "Pastel Ice", "Sneaker", "Sneaker trắng phối màu pastel.", 1450000, 1350000, "s16.jpg"),
-        new(17, "Tempo Orange", "Giày chạy bộ", "Giày chạy bộ trắng với điểm nhấn cam.", 1600000, 1450000, "s17.jpg"),
-        new(18, "Tempo Sunrise", "Giày chạy bộ", "Giày chạy bộ đế phối cam.", 1690000, 1490000, "s18.jpg"),
-        new(19, "Block Orange", "Sneaker", "Sneaker đen cam với các mảng màu tương phản.", 1390000, 1290000, "s19.jpg"),
-        new(20, "Suede Cream", "Giày đi chơi", "Giày cổ thấp tông kem.", 1070000, 920000, "s20.jpg"),
-        new(21, "Varsity Red", "Sneaker", "Sneaker cổ cao phối đỏ và đen.", 1990000, 1790000, "s21.webp"),
-        new(22, "Track Graphite", "Giày thể thao", "Giày thể thao tông xám với điểm nhấn đỏ.", 1220000, 1120000, "s22.jpg"),
-        new(23, "Bounce Violet", "Giày chạy bộ", "Giày chạy bộ phối tím và hồng.", 1700000, 1550000, "s23.jpg"),
-        new(24, "Oxford Cognac", "Giày tây", "Giày tây tông nâu cognac.", 1890000, 1690000, "s24.jpg"),
-        new(25, "Canvas Ivory", "Giày đi chơi", "Giày vải cổ cao tông trắng ngà.", 850000, 750000, "s25.jpg"),
-        new(26, "Canvas Cherry", "Giày đi chơi", "Giày vải cổ cao màu đỏ.", 970000, 820000, "s26.jpg"),
-        new(27, "Retro Off White", "Sneaker", "Sneaker trắng ngà với điểm nhấn đỏ.", 1220000, 1020000, "s27.webp"),
-        new(28, "Blush Avenue", "Sneaker", "Sneaker phối kem và hồng nhạt.", 1180000, 1080000, "s28.jpg"),
-        new(29, "Retro High Red", "Sneaker", "Giày cổ cao phối đỏ, đen và trắng.", 1800000, 1650000, "s29.jpg"),
-        new(30, "Volt Dash", "Giày chạy bộ", "Giày chạy bộ màu xanh neon.", 1720000, 1520000, "s30.jpg")
-    ];
+    private readonly string connectionString;
 
-    public IReadOnlyList<Shoe> All => shoes;
-    public Shoe? Find(int id) => shoes.FirstOrDefault(shoe => shoe.Id == id);
-
-    public Shoe Add(string name, string category, string description, int oldPrice, int price, string image)
+    public ProductStore(IWebHostEnvironment environment)
     {
-        var shoe = new Shoe(shoes.Count == 0 ? 1 : shoes.Max(item => item.Id) + 1, name, category, description, oldPrice, price, image);
-        shoes.Add(shoe);
-        return shoe;
+        var directory = Path.Combine(environment.ContentRootPath, "App_Data");
+        Directory.CreateDirectory(directory);
+        connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(directory, "products.db"), ForeignKeys = true
+        }.ToString();
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS Products (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL, Category TEXT NOT NULL, Description TEXT NOT NULL,
+                OldPrice INTEGER NOT NULL CHECK (OldPrice > 0),
+                Price INTEGER NOT NULL CHECK (Price > 0 AND Price <= OldPrice),
+                Image TEXT NOT NULL, Brand TEXT NOT NULL, Gender TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS ProductSizes (
+                ProductId INTEGER NOT NULL REFERENCES Products(Id) ON DELETE CASCADE,
+                Size INTEGER NOT NULL CHECK (Size BETWEEN 30 AND 50),
+                PRIMARY KEY (ProductId, Size));
+            """;
+        command.ExecuteNonQuery();
+        command.CommandText = "PRAGMA user_version;";
+        var version = Convert.ToInt32(command.ExecuteScalar());
+        if (version == 0)
+        {
+            foreach (var item in ProductSeed.Shoes)
+            {
+                var shoe = item with { Category = item.Category switch
+                {
+                    "Sneaker" or "Giày đi chơi" => "Lifestyle",
+                    "Giày chạy bộ" => "Chạy bộ",
+                    "Giày thể thao" => "Tập luyện",
+                    _ => item.Category
+                }};
+                Insert(connection, transaction, shoe, preserveId: true);
+            }
+            command.CommandText = "PRAGMA user_version = 1;";
+            command.ExecuteNonQuery();
+        }
+        if (version < 2)
+        {
+            command.CommandText = """
+                UPDATE Products SET Brand=$brand
+                WHERE Id=$id AND Name=$name AND Image=$image
+                    AND (trim(Brand)='' OR Brand='Chưa cập nhật');
+                """;
+            command.Parameters.Add("$brand", SqliteType.Text);
+            command.Parameters.Add("$id", SqliteType.Integer);
+            command.Parameters.Add("$name", SqliteType.Text);
+            command.Parameters.Add("$image", SqliteType.Text);
+            foreach (var shoe in ProductSeed.Shoes)
+            {
+                command.Parameters["$brand"].Value = shoe.Brand;
+                command.Parameters["$id"].Value = shoe.Id;
+                command.Parameters["$name"].Value = shoe.Name;
+                command.Parameters["$image"].Value = shoe.Image;
+                command.ExecuteNonQuery();
+            }
+            command.CommandText = "PRAGMA user_version = 2;";
+            command.Parameters.Clear();
+            command.ExecuteNonQuery();
+        }
+        if (version < 3)
+        {
+            command.CommandText = "UPDATE Products SET Category='Lifestyle' WHERE Category='Lifestyle / Đi hằng ngày';";
+            command.ExecuteNonQuery();
+            command.CommandText = "PRAGMA user_version = 3;";
+            command.ExecuteNonQuery();
+        }
+        transaction.Commit();
     }
 
-    public bool Update(int id, string name, string category, string description, int oldPrice, int price, string image)
+    private SqliteConnection Open()
     {
-        var index = shoes.FindIndex(shoe => shoe.Id == id);
-        if (index < 0) return false;
-        shoes[index] = new Shoe(id, name, category, description, oldPrice, price, image);
+        var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        return connection;
+    }
+
+    public IReadOnlyList<Shoe> All
+    {
+        get
+        {
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT Id, Name, Category, Description, OldPrice, Price, Image, Brand, Gender FROM Products ORDER BY Id;";
+            var shoes = new List<Shoe>();
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                    shoes.Add(new Shoe(reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
+                        reader.GetString(3), reader.GetInt32(4), reader.GetInt32(5), reader.GetString(6))
+                        { Brand = reader.GetString(7), Gender = reader.GetString(8), Sizes = [] });
+            }
+            command.CommandText = "SELECT ProductId, Size FROM ProductSizes ORDER BY Size;";
+            var sizes = new Dictionary<int, List<int>>();
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var id = reader.GetInt32(0);
+                    if (!sizes.TryGetValue(id, out var list)) sizes[id] = list = [];
+                    list.Add(reader.GetInt32(1));
+                }
+            }
+            return shoes.Select(shoe => shoe with { Sizes = sizes.GetValueOrDefault(shoe.Id)?.ToArray() ?? [] }).ToArray();
+        }
+    }
+
+    public Shoe? Find(int id) => All.FirstOrDefault(shoe => shoe.Id == id);
+
+    public void Add(ProductFormModel model, string image)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        Insert(connection, transaction, ToShoe(model, image), preserveId: false);
+        transaction.Commit();
+    }
+
+    public bool Update(ProductFormModel model, string image)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            UPDATE Products SET Name=$name, Category=$category, Description=$description,
+                OldPrice=$oldPrice, Price=$price, Image=$image, Brand=$brand, Gender=$gender WHERE Id=$id;
+            """;
+        var shoe = ToShoe(model, image);
+        Bind(command, shoe);
+        if (command.ExecuteNonQuery() == 0) return false;
+        SaveSizes(connection, transaction, shoe.Id, shoe.Sizes);
+        transaction.Commit();
         return true;
     }
 
     public bool Delete(int id)
     {
-        var shoe = Find(id);
-        return shoe is not null && shoes.Remove(shoe);
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM Products WHERE Id=$id;";
+        command.Parameters.AddWithValue("$id", id);
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    private static Shoe ToShoe(ProductFormModel model, string image) => new(model.Id, model.Name.Trim(),
+        model.Category.Trim(), model.Description.Trim(), model.OldPrice, model.Price, image)
+        { Brand = model.Brand.Trim(), Gender = model.Gender, Sizes = model.Sizes.Distinct().Order().ToArray() };
+
+    private static void Bind(SqliteCommand command, Shoe shoe)
+    {
+        command.Parameters.AddWithValue("$id", shoe.Id);
+        command.Parameters.AddWithValue("$name", shoe.Name);
+        command.Parameters.AddWithValue("$category", shoe.Category);
+        command.Parameters.AddWithValue("$description", shoe.Description);
+        command.Parameters.AddWithValue("$oldPrice", shoe.OldPrice);
+        command.Parameters.AddWithValue("$price", shoe.Price);
+        command.Parameters.AddWithValue("$image", shoe.Image);
+        command.Parameters.AddWithValue("$brand", shoe.Brand);
+        command.Parameters.AddWithValue("$gender", shoe.Gender);
+    }
+
+    private static void Insert(SqliteConnection connection, SqliteTransaction transaction, Shoe shoe, bool preserveId)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            INSERT INTO Products (Id, Name, Category, Description, OldPrice, Price, Image, Brand, Gender)
+            VALUES ($id, $name, $category, $description, $oldPrice, $price, $image, $brand, $gender);
+            SELECT last_insert_rowid();
+            """;
+        Bind(command, shoe);
+        if (!preserveId) command.Parameters["$id"].Value = DBNull.Value;
+        var id = Convert.ToInt32(command.ExecuteScalar());
+        SaveSizes(connection, transaction, id, shoe.Sizes);
+    }
+
+    private static void SaveSizes(SqliteConnection connection, SqliteTransaction transaction, int id, int[] sizes)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "DELETE FROM ProductSizes WHERE ProductId=$id;";
+        command.Parameters.AddWithValue("$id", id);
+        command.ExecuteNonQuery();
+        command.CommandText = "INSERT INTO ProductSizes (ProductId, Size) VALUES ($id, $size);";
+        command.Parameters.Add("$size", SqliteType.Integer);
+        foreach (var size in sizes.Distinct())
+        {
+            command.Parameters["$size"].Value = size;
+            command.ExecuteNonQuery();
+        }
     }
 }

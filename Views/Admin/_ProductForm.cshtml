@@ -1,38 +1,81 @@
 @model ProductFormModel
-<div asp-validation-summary="ModelOnly" class="form-error"></div>
+<div asp-validation-summary="ModelOnly" class="text-danger small validation-summary"></div>
 <div class="admin-form-grid">
     <div class="admin-form-field admin-form-wide">
-        <label asp-for="Name">Tên sản phẩm</label>
+        <label class="form-label" asp-for="Name">Tên sản phẩm</label>
         <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="field-error"></span>
+        <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+    </div>
+    <div class="admin-form-wide admin-attribute-grid">
+      <div class="admin-form-field">
+        <label class="form-label" asp-for="Category">Loại giày</label>
+        <select asp-for="Category" class="form-select">
+            <option value="">Chọn loại giày</option>
+            @foreach (var type in Model.AvailableCategories)
+            {
+                <option value="@type">@type</option>
+            }
+        </select>
+        <span asp-validation-for="Category" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field">
-        <label asp-for="Category">Danh mục</label>
-        <input asp-for="Category" class="form-control" placeholder="Sneaker" />
-        <span asp-validation-for="Category" class="field-error"></span>
+        <label class="form-label" asp-for="Brand">Thương hiệu</label>
+        <select asp-for="Brand" class="form-select">
+            <option value="">Chọn thương hiệu</option>
+            @foreach (var brand in Model.AvailableBrands)
+            {
+                <option value="@brand">@brand</option>
+            }
+        </select>
+        <span asp-validation-for="Brand" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field">
-        <label asp-for="ImageFile">Ảnh sản phẩm</label>
+        <label class="form-label" asp-for="Gender">Giới tính</label>
+        <select asp-for="Gender" class="form-select">
+            @foreach (var gender in ProductFormModel.Genders)
+            {
+                <option value="@gender">@gender</option>
+            }
+        </select>
+        <span asp-validation-for="Gender" class="invalid-feedback d-block"></span>
+      </div>
+    </div>
+    <fieldset class="admin-form-field admin-form-wide product-size-fields">
+        <legend>Size giày</legend>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var size in Enumerable.Range(30, 21))
+            {
+                <div class="form-check mb-0">
+                    <input class="form-check-input" id="admin-size-@size" type="checkbox" name="Sizes" value="@size" checked="@Model.Sizes.Contains(size)" />
+                    <label class="form-check-label" for="admin-size-@size">@size</label>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="Sizes" class="invalid-feedback d-block"></span>
+    </fieldset>
+    <div class="admin-form-field admin-form-wide">
+        <label class="form-label" asp-for="ImageFile">Ảnh sản phẩm</label>
         <input asp-for="ImageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" />
         @if (!string.IsNullOrWhiteSpace(Model.Image))
         {
             <small class="admin-current-image">Ảnh hiện tại: @Model.Image</small>
         }
-        <span asp-validation-for="ImageFile" class="field-error"></span>
+        <span asp-validation-for="ImageFile" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field">
-        <label asp-for="OldPrice">Giá cũ</label>
+        <label class="form-label" asp-for="OldPrice">Giá gốc</label>
         <input asp-for="OldPrice" class="form-control" type="number" min="1" />
-        <span asp-validation-for="OldPrice" class="field-error"></span>
+        <span asp-validation-for="OldPrice" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field">
-        <label asp-for="Price">Giá bán</label>
+        <label class="form-label" asp-for="Price">Giá bán</label>
         <input asp-for="Price" class="form-control" type="number" min="1" />
-        <span asp-validation-for="Price" class="field-error"></span>
+        <small>Giá bán thấp hơn giá gốc sẽ được tính là đang giảm giá.</small>
+        <span asp-validation-for="Price" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field admin-form-wide">
-        <label asp-for="Description">Mô tả</label>
+        <label class="form-label" asp-for="Description">Mô tả</label>
         <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-        <span asp-validation-for="Description" class="field-error"></span>
+        <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
     </div>
 </div>

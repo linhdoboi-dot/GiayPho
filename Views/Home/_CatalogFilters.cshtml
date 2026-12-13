@@ -1,0 +1,111 @@
+@model Storefront
+@{
+    var filters = Model.Filters;
+    var activeCount = filters.Brands.Length + filters.Types.Length + filters.Sizes.Length
+        + (filters.OnSale ? 1 : 0) + (filters.MinPrice.HasValue || filters.MaxPrice.HasValue ? 1 : 0)
+        + (filters.Sort is "asc" or "desc" ? 1 : 0) + (!string.IsNullOrWhiteSpace(filters.Search) ? 1 : 0);
+    var sortOptions = new[] { ("", "Mặc định"), ("asc", "Giá thấp đến cao"), ("desc", "Giá cao đến thấp") };
+}
+<form id="catalog-form" class="catalog-filters" asp-controller="Home" asp-action="Index" asp-fragment="san-pham" method="get" role="search">
+    <div class="catalog-toolbar">
+        <div class="catalog-field">
+            <label class="visually-hidden" for="search">Tìm sản phẩm</label>
+            <input id="search" class="form-control" name="search" type="search" placeholder="Tìm theo tên giày…" value="@filters.Search" />
+        </div>
+        <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+        <button id="open-filters" class="btn btn-outline-secondary filter-drawer-trigger d-inline-flex align-items-center gap-2" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#filter-drawer" aria-controls="filter-drawer">
+            Lọc &amp; Sắp xếp
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-6 0v6" /></svg>
+            <span id="filter-count" class="badge count-badge rounded-circle" hidden="@(activeCount == 0)">@activeCount</span>
+        </button>
+    </div>
+    <div asp-validation-summary="All" class="text-danger small validation-summary" role="alert"></div>
+</form>
+@* Outside the sticky form so Bootstrap can render its backdrop without a nested stacking context.
+   The HTML form attribute keeps these controls in the same GET submission. *@
+<div id="filter-drawer" class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="filter-drawer-title">
+    <div class="offcanvas-header border-bottom gap-2">
+        <h2 class="offcanvas-title h5 me-auto" id="filter-drawer-title">Lọc &amp; Sắp xếp</h2>
+        <button id="clear-filters" type="button" class="btn btn-link p-0 text-nowrap">Xóa tất cả</button>
+        <button id="close-filters" type="button" class="btn-close ms-2" data-bs-dismiss="offcanvas" aria-label="Đóng bộ lọc"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <section id="selected-filters" class="p-4 border-bottom" aria-labelledby="selected-filters-title" hidden>
+            <h3 class="h6 mb-3" id="selected-filters-title">Lựa chọn đang dùng</h3>
+            <div id="filter-chips" class="filter-chips"></div>
+        </section>
+        <div class="accordion accordion-flush" id="catalog-accordion">
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#filter-sort" aria-expanded="true" aria-controls="filter-sort">Sắp xếp theo</button></h3>
+                <div id="filter-sort" class="accordion-collapse collapse show"><div class="accordion-body">
+                    <fieldset class="drawer-options"><legend class="visually-hidden">Sắp xếp theo</legend>
+                        @for (var index = 0; index < sortOptions.Length; index++)
+                        {
+                            var option = sortOptions[index];
+                            <div class="form-check"><input class="form-check-input" id="sort-@index" type="radio" form="catalog-form" name="sort" value="@option.Item1" checked="@(option.Item1 == (filters.Sort is "asc" or "desc" ? filters.Sort : ""))" /><label class="form-check-label" for="sort-@index">@option.Item2</label></div>
+                        }
+                    </fieldset>
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#filter-sizes" aria-expanded="true" aria-controls="filter-sizes">Size</button></h3>
+                <div id="filter-sizes" class="accordion-collapse collapse show"><div class="accordion-body">
+                    <fieldset class="drawer-sizes"><legend class="visually-hidden">Size giày</legend>
+                        @foreach (var size in Model.Sizes)
+                        {
+                            <input class="btn-check" id="filter-size-@size" type="checkbox" form="catalog-form" name="sizes" value="@size" checked="@filters.Sizes.Contains(size)" autocomplete="off" />
+                            <label class="btn btn-outline-secondary size-option" for="filter-size-@size">@size</label>
+                        }
+                    </fieldset>
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button @(filters.Brands.Length > 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#filter-brands" aria-expanded="@(filters.Brands.Length > 0 ? "true" : "false")" aria-controls="filter-brands">Hãng</button></h3>
+                <div id="filter-brands" class="accordion-collapse collapse @(filters.Brands.Length > 0 ? "show" : "")"><div class="accordion-body">
+                    <fieldset class="drawer-options"><legend class="visually-hidden">Hãng</legend>
+                        @for (var index = 0; index < Model.Brands.Count; index++)
+                        {
+                            var brand = Model.Brands[index];
+                            <div class="form-check"><input class="form-check-input" id="filter-brand-@index" type="checkbox" form="catalog-form" name="brands" value="@brand" checked="@filters.Brands.Contains(brand)" /><label class="form-check-label" for="filter-brand-@index">@brand</label></div>
+                        }
+                    </fieldset>
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button @(filters.Types.Length > 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#filter-types" aria-expanded="@(filters.Types.Length > 0 ? "true" : "false")" aria-controls="filter-types">Loại giày</button></h3>
+                <div id="filter-types" class="accordion-collapse collapse @(filters.Types.Length > 0 ? "show" : "")"><div class="accordion-body">
+                    <fieldset class="drawer-options"><legend class="visually-hidden">Loại giày</legend>
+                        @for (var index = 0; index < Model.Categories.Count; index++)
+                        {
+                            var type = Model.Categories[index];
+                            <div class="form-check"><input class="form-check-input" id="filter-type-@index" type="checkbox" form="catalog-form" name="types" value="@type" checked="@filters.Types.Contains(type)" /><label class="form-check-label" for="filter-type-@index">@type</label></div>
+                        }
+                    </fieldset>
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button @(filters.MinPrice.HasValue || filters.MaxPrice.HasValue ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#filter-price" aria-expanded="@(filters.MinPrice.HasValue || filters.MaxPrice.HasValue ? "true" : "false")" aria-controls="filter-price">Giá tiền</button></h3>
+                <div id="filter-price" class="accordion-collapse collapse @(filters.MinPrice.HasValue || filters.MaxPrice.HasValue ? "show" : "")"><div class="accordion-body">
+                    <fieldset class="drawer-price"><legend class="visually-hidden">Khoảng giá</legend>
+                        <label class="form-label" for="min-price">Giá từ (đ)</label><input class="form-control" id="min-price" name="minPrice" form="catalog-form" type="number" min="0" placeholder="Không giới hạn" value="@filters.MinPrice" />
+                        <label class="form-label" for="max-price">Giá đến (đ)</label><input class="form-control" id="max-price" name="maxPrice" form="catalog-form" type="number" min="0" placeholder="Không giới hạn" value="@filters.MaxPrice" />
+                    </fieldset>
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button @(filters.OnSale ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#filter-sale" aria-expanded="@(filters.OnSale ? "true" : "false")" aria-controls="filter-sale">Đang giảm giá</button></h3>
+                <div id="filter-sale" class="accordion-collapse collapse @(filters.OnSale ? "show" : "")"><div class="accordion-body">
+                    <fieldset class="drawer-options"><legend class="visually-hidden">Giảm giá</legend>
+                        <div class="form-check"><input class="form-check-input" id="sale-all" type="radio" form="catalog-form" name="onSale" value="false" checked="@(!filters.OnSale)" /><label class="form-check-label" for="sale-all">Tất cả sản phẩm</label></div>
+                        <div class="form-check"><input class="form-check-input" id="sale-only" type="radio" form="catalog-form" name="onSale" value="true" checked="@filters.OnSale" /><label class="form-check-label" for="sale-only">Chỉ sản phẩm giảm giá</label></div>
+                    </fieldset>
+                </div></div>
+            </div>
+        </div>
+    </div>
+    <div class="filter-drawer-footer border-top bg-white">
+        <p id="filter-preview" class="small" role="status" aria-live="polite">Tìm thấy @Model.Total sản phẩm</p>
+        <button id="apply-filters" class="btn btn-primary w-100 d-flex justify-content-between align-items-center" type="submit" form="catalog-form">Hiển thị sản phẩm <span aria-hidden="true">→</span></button>
+    </div>
+</div>

@@ -2,56 +2,56 @@
 @using System.Globalization
 @{
     var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var filters = Model.Filters;
+    var canReset = filters.IsActive || Model.Page > 1 || !ViewData.ModelState.IsValid;
+    string PageUrl(int page)
+    {
+        var values = new List<KeyValuePair<string, string?>>();
+        values.Add(new("search", filters.Search));
+        values.Add(new("sort", filters.Sort));
+        values.Add(new("minPrice", filters.MinPrice?.ToString()));
+        values.Add(new("maxPrice", filters.MaxPrice?.ToString()));
+        if (filters.OnSale) values.Add(new("onSale", "true"));
+        values.AddRange(filters.Brands.Select(value => new KeyValuePair<string, string?>("brands", value)));
+        values.AddRange(filters.Types.Select(value => new KeyValuePair<string, string?>("types", value)));
+        values.AddRange(filters.Sizes.Select(value => new KeyValuePair<string, string?>("sizes", value.ToString())));
+        values.Add(new("page", page.ToString()));
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action("Index", "Home")!, values) + "#san-pham";
+    }
 }
 <section class="shell hero">
     <div class="hero-copy">
         <h1><span class="hero-line">Ra phố<span class="hero-dot">.</span></span><span class="hero-line">Đúng chất<span class="hero-dot">.</span></span></h1>
         <p>Tìm đôi giày cho buổi chạy sáng, ngày đi học hay một vòng dạo phố.</p>
-        <a class="button primary" href="#san-pham">Khám phá giày</a>
+        <a class="btn btn-accent" href="#san-pham">Khám phá giày</a>
     </div>
     <img src="~/images/hero.jpg" alt="Giày thể thao đỏ trên nền đỏ" fetchpriority="high" />
 </section>
 <section id="san-pham" class="shell catalog" aria-labelledby="catalog-title">
     <div class="catalog-heading">
         <h2 id="catalog-title">Khám phá sản phẩm</h2>
-        <span>@Model.Total sản phẩm</span>
+        <span id="catalog-result-count" data-total="@Model.Total">@Model.Total sản phẩm</span>
     </div>
-    <nav class="categories" aria-label="Loại giày">
-        <a class="@(Model.Category is null or "" ? "active" : "")" asp-action="Index"
-           asp-route-search="@Model.Search" asp-route-sort="@Model.Sort" asp-fragment="san-pham">Tất cả</a>
-        @foreach (var category in Model.Categories)
-        {
-            <a class="@(Model.Category == category ? "active" : "")" asp-action="Index"
-               asp-route-category="@category" asp-route-search="@Model.Search"
-               asp-route-sort="@Model.Sort" asp-fragment="san-pham">@category</a>
-        }
-    </nav>
-    <form class="filters" action="/#san-pham" method="get" role="search">
-        <input type="hidden" name="category" value="@Model.Category" />
-        <label class="sr-only" for="search">Tìm theo tên giày</label>
-        <input id="search" name="search" type="search" placeholder="Tìm theo tên giày…" value="@Model.Search" />
-        <label class="sr-only" for="sort">Sắp xếp theo giá</label>
-        <select id="sort" name="sort">
-            <option value="">Sắp xếp theo giá</option>
-            <option value="asc" selected="@(Model.Sort == "asc")">Giá thấp đến cao</option>
-            <option value="desc" selected="@(Model.Sort == "desc")">Giá cao đến thấp</option>
-        </select>
-        <button class="button" type="submit">Áp dụng</button>
-    </form>
+    @await Html.PartialAsync("_CatalogFilters", Model)
     @if (Model.Total == 0)
     {
-        <p class="empty">Không tìm thấy giày phù hợp. <a href="/#san-pham">Xem tất cả sản phẩm</a></p>
+        <p class="alert alert-light border-0 bg-transparent">Không tìm thấy giày phù hợp.
+            @if (canReset)
+            {
+                <a asp-controller="Home" asp-action="Index" asp-fragment="san-pham">Xem tất cả sản phẩm</a>
+            }
+        </p>
     }
     <div class="products">
         @foreach (var shoe in Model.Shoes)
         {
-            <article class="product">
+            <article class="card product">
                 <a class="product-image-link" asp-action="Detail" asp-route-id="@shoe.Id" aria-label="Xem chi tiết @shoe.Name">
-                    <img src="~/images/@shoe.Image" alt="@shoe.Name" loading="lazy" />
+                    <img class="card-img-top" src="~/images/@shoe.Image" alt="@shoe.Name" loading="lazy" />
                 </a>
-                <div class="product-info">
+                <div class="card-body product-info">
                     <span class="category">ID @shoe.Id · @shoe.Category</span>
-                    <h3><a asp-action="Detail" asp-route-id="@shoe.Id">@shoe.Name</a></h3>
+                    <h3 class="card-title"><a asp-action="Detail" asp-route-id="@shoe.Id">@shoe.Name</a></h3>
                     <p class="product-description">@shoe.Description</p>
                     <div class="product-prices">
                         @await Html.PartialAsync("_PriceDisplay", new PriceDisplayModel(shoe.OldPrice, shoe.Price))
@@ -62,13 +62,11 @@
     </div>
     @if (Model.PageCount > 1)
     {
-        <nav class="pagination" aria-label="Trang sản phẩm">
+        <nav class="mt-4" aria-label="Trang sản phẩm"><ul class="pagination flex-wrap">
             @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
             {
-                <a class="@(pageNumber == Model.Page ? "active" : "")" asp-action="Index" asp-route-page="@pageNumber"
-                   asp-route-search="@Model.Search" asp-route-category="@Model.Category"
-                   asp-route-sort="@Model.Sort" asp-fragment="san-pham">@pageNumber</a>
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(pageNumber)" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a></li>
             }
-        </nav>
+        </ul></nav>
     }
 </section>

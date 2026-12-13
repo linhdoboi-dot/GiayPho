@@ -6,42 +6,92 @@
 }
 
 <section class="shell admin-page" aria-labelledby="admin-title">
-    <div class="admin-heading">
-        <div>
-            <span class="category">Khu vực quản trị</span>
+    <div class="mb-4">
+        <span class="category">Khu vực quản trị</span>
+        <div class="admin-heading align-items-center mb-2">
             <h1 id="admin-title">Quản lý sản phẩm</h1>
-            <p>@Model.Total sản phẩm trong cửa hàng.</p>
+            <a class="btn btn-accent flex-shrink-0" asp-action="Create">Thêm sản phẩm</a>
         </div>
-        <a class="button primary" asp-action="Create">Thêm sản phẩm</a>
+        <div class="d-flex align-items-center flex-wrap gap-3">
+            <p id="admin-result-summary" class="text-body-secondary mb-0">@(Model.HasFilters ? $"Tìm thấy {Model.Total} sản phẩm trong tổng số {Model.CatalogTotal}." : $"Tổng cộng {Model.CatalogTotal} sản phẩm.")</p>
+            @if (Model.HasFilters)
+            {
+                <a class="btn btn-link" asp-action="Index">Đặt lại</a>
+            }
+        </div>
     </div>
 
     @if (TempData["AdminMessage"] is string message)
     {
-        <div class="admin-alert" role="status">@message</div>
+        <div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+            <div id="admin-feedback-toast" class="toast shadow" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="5000">
+                <div class="toast-header">
+                    <span class="badge rounded-pill text-bg-success me-2" aria-hidden="true">✓</span>
+                    <strong class="me-auto">Thành công</strong>
+                    <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Đóng thông báo"></button>
+                </div>
+                <div class="toast-body">@message</div>
+            </div>
+        </div>
     }
 
-    <div class="admin-table-wrap">
-        <table class="admin-table">
+    <form class="admin-list-filters" asp-action="Index" method="get" role="search">
+        <div class="admin-form-field">
+            <label class="visually-hidden" for="admin-search">Tìm sản phẩm</label>
+            <input id="admin-search" name="search" class="form-control form-control-sm" type="search" value="@Model.Search" placeholder="Tìm theo tên sản phẩm…" />
+        </div>
+        <div class="admin-form-field">
+            <label class="visually-hidden" for="admin-brand">Thương hiệu</label>
+            <select id="admin-brand" name="brand" class="form-select form-select-sm">
+                <option value="">Tất cả thương hiệu</option>
+                @foreach (var brand in Model.Brands)
+                {
+                    <option value="@brand" selected="@(brand == Model.Brand)">@brand</option>
+                }
+            </select>
+        </div>
+        <div class="admin-form-field">
+            <label class="visually-hidden" for="admin-category">Danh mục</label>
+            <select id="admin-category" name="category" class="form-select form-select-sm">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category" selected="@(category == Model.Category)">@category</option>
+                }
+            </select>
+        </div>
+        <div class="admin-list-filter-actions">
+            <button class="btn btn-primary" type="submit">Áp dụng</button>
+        </div>
+    </form>
+
+    <div class="table-responsive border rounded-3">
+        <table class="table align-middle mb-0 admin-table">
             <thead>
-                <tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán</th><th>Thao tác</th></tr>
+                <tr><th>Sản phẩm</th><th>Thương hiệu</th><th>Danh mục</th><th>Giá bán</th><th>Thao tác</th></tr>
             </thead>
             <tbody>
+            @if (Model.Products.Count == 0)
+            {
+                <tr><td class="admin-empty-row" colspan="5">Không tìm thấy sản phẩm phù hợp. <a asp-action="Index">Xem tất cả sản phẩm</a></td></tr>
+            }
             @foreach (var shoe in Model.Products)
             {
                 <tr>
                     <td>
                         <div class="admin-product-cell">
                             <img src="~/images/@shoe.Image" alt="@shoe.Name" />
-                            <div><strong>@shoe.Name</strong><span>ID @shoe.Id</span></div>
+                            <div><strong>@shoe.Name</strong><span>ID @shoe.Id · @shoe.Gender</span><span>Size: @string.Join(", ", shoe.Sizes)</span></div>
                         </div>
                     </td>
+                    <td>@shoe.Brand</td>
                     <td>@shoe.Category</td>
                     <td>@shoe.Price.ToString("N0", culture) đ</td>
                     <td>
                         <div class="admin-actions">
-                            <a class="button" asp-action="Edit" asp-route-id="@shoe.Id">Sửa</a>
-                            <form asp-action="Delete" asp-route-id="@shoe.Id" method="post" onsubmit="return confirm('Xóa sản phẩm này?');">
-                                <button class="button admin-delete-button" type="submit">Xóa</button>
+                            <a class="btn btn-link" asp-action="Edit" asp-route-id="@shoe.Id">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@shoe.Id" method="post" class="admin-delete-form" data-product-name="@shoe.Name" data-product-id="@shoe.Id">
+                                <button class="btn btn-link text-danger" type="submit">Xóa</button>
                             </form>
                         </div>
                     </td>
@@ -53,11 +103,21 @@
 
     @if (Model.PageCount > 1)
     {
-        <nav class="pagination" aria-label="Phân trang sản phẩm">
+        <nav class="mt-4" aria-label="Phân trang sản phẩm"><ul class="pagination flex-wrap">
             @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
             {
-                <a class="@(pageNumber == Model.Page ? "active" : "")" asp-action="Index" asp-route-page="@pageNumber">@pageNumber</a>
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                   asp-route-search="@Model.Search" asp-route-brand="@Model.Brand" asp-route-category="@Model.Category"
+                   aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a></li>
             }
-        </nav>
+        </ul></nav>
     }
 </section>
+
+<div id="admin-delete-dialog" class="modal fade" tabindex="-1" aria-labelledby="admin-delete-title" aria-describedby="admin-delete-description" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 id="admin-delete-title" class="modal-title h5">Xóa sản phẩm?</h2><button id="admin-delete-close" class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Đóng xác nhận xóa"></button></div>
+    <div class="modal-body"><p id="admin-delete-description">Bạn có chắc muốn xóa sản phẩm dưới đây? Thao tác này không thể hoàn tác.</p><ul id="admin-delete-products" class="list-group"></ul></div>
+    <div class="modal-footer"><button id="admin-delete-cancel" class="btn btn-link" type="button" data-bs-dismiss="modal">Hủy</button><button id="admin-delete-confirm" class="btn btn-link text-danger" type="button">Xóa sản phẩm</button></div>
+  </div></div>
+</div>

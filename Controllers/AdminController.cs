@@ -21,27 +21,40 @@ public sealed class AdminController(ProductStore productStore, IWebHostEnvironme
     }
 
     [HttpGet]
-    public IActionResult Index(int page = 1)
+    public IActionResult Index(int page = 1, string? search = null, string? brand = null, string? category = null)
     {
-        const int pageSize = 8;
-        var total = productStore.All.Count;
+        const int pageSize = 12;
+        var catalog = productStore.All;
+        search = search?.Trim();
+        if (category == "Lifestyle / Đi hằng ngày") category = "Lifestyle";
+        var query = catalog.Where(product =>
+            (string.IsNullOrWhiteSpace(search) || product.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrEmpty(brand) || product.Brand == brand) &&
+            (string.IsNullOrEmpty(category) || product.Category == category));
+        var total = query.Count();
         var pageCount = Math.Max(1, (total + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pageCount);
-        var products = productStore.All.Skip((page - 1) * pageSize).Take(pageSize).ToArray();
-        return View(new AdminProductListViewModel { Products = products, Page = page, PageCount = pageCount, Total = total });
+        var products = query.Skip((page - 1) * pageSize).Take(pageSize).ToArray();
+        return View(new AdminProductListViewModel
+        {
+            Products = products, Page = page, PageCount = pageCount, Total = total, CatalogTotal = catalog.Count,
+            Search = search, Brand = brand, Category = category,
+            Brands = catalog.Select(product => product.Brand).Distinct().Order().ToArray(),
+            Categories = catalog.Select(product => product.Category).Distinct().Order().ToArray()
+        });
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new ProductFormModel());
+    public IActionResult Create() => View(PrepareForm(new ProductFormModel()));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormModel model)
     {
         if (model.ImageFile is null) ModelState.AddModelError(nameof(model.ImageFile), "Vui lòng chọn ảnh sản phẩm.");
-        if (!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid) return View(PrepareForm(model));
         var image = await SaveImageAsync(model.ImageFile!);
-        productStore.Add(model.Name.Trim(), model.Category.Trim(), model.Description.Trim(), model.OldPrice, model.Price, image);
+        productStore.Add(model, image);
         TempData["AdminMessage"] = "Đã thêm sản phẩm.";
         return RedirectToAction(nameof(Index));
     }
@@ -50,17 +63,20 @@ public sealed class AdminController(ProductStore productStore, IWebHostEnvironme
     public IActionResult Edit(int id)
     {
         var shoe = productStore.Find(id);
-        return shoe is null ? NotFound() : View(ProductFormModel.FromShoe(shoe));
+        return shoe is null ? NotFound() : View(PrepareForm(ProductFormModel.FromShoe(shoe)));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(ProductFormModel model)
     {
-        if (!ModelState.IsValid) return View(model);
-        var image = model.Image;
+        var existing = productStore.Find(model.Id);
+        if (existing is null) return NotFound();
+        model.Image = existing.Image;
+        if (!ModelState.IsValid) return View(PrepareForm(model));
+        var image = existing.Image;
         if (model.ImageFile is not null) image = await SaveImageAsync(model.ImageFile);
-        if (!productStore.Update(model.Id, model.Name.Trim(), model.Category.Trim(), model.Description.Trim(), model.OldPrice, model.Price, image.Trim()))
+        if (!productStore.Update(model, image.Trim()))
             return NotFound();
         TempData["AdminMessage"] = "Đã cập nhật sản phẩm.";
         return RedirectToAction(nameof(Index));
@@ -73,6 +89,18 @@ public sealed class AdminController(ProductStore productStore, IWebHostEnvironme
         productStore.Delete(id);
         TempData["AdminMessage"] = "Đã xóa sản phẩm.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private ProductFormModel PrepareForm(ProductFormModel model)
+    {
+        var products = productStore.All;
+        model.AvailableBrands = ProductFormModel.Brands.Concat(products.Select(product => product.Brand))
+            .Append(model.Brand).Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
+        model.AvailableCategories = ProductFormModel.Categories.Concat(products.Select(product => product.Category))
+            .Append(model.Category).Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
+        return model;
     }
 
     private async Task<string> SaveImageAsync(IFormFile image)

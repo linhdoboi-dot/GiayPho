@@ -17,6 +17,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<ProductStore>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

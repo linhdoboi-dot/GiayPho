@@ -67,6 +67,7 @@ artifacts/
 
 # Local account data
 App_Data/users.json
+App_Data/products.db*
 
 # Tye
 .tye/

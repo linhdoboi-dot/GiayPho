@@ -2,38 +2,41 @@
 @using System.Globalization
 @{
     var culture = CultureInfo.GetCultureInfo("vi-VN");
-    var sizes = new[] { "36", "37", "38", "39", "40", "41", "42", "43", "44" };
+    var sizes = Model.Sizes;
+    var displaySizes = Enumerable.Range(36, 9).Concat(sizes).Distinct().Order().ToArray();
     var isAdmin = User.IsInRole("Admin");
     ViewData["Title"] = Model.Name;
 }
 
 <section class="shell detail-page">
-    <a class="back-link" asp-action="Index" asp-fragment="san-pham">← Quay lại sản phẩm</a>
-    <section class="detail-card" aria-labelledby="product-title">
+    <a class="btn btn-link px-0 back-link" asp-action="Index" asp-fragment="san-pham">← Quay lại sản phẩm</a>
+    <section class="card detail-card" aria-labelledby="product-title">
         <img class="detail-image" src="~/images/@Model.Image" alt="@Model.Name" />
-        <div class="detail-info">
+        <div class="card-body detail-info">
             <span class="category">ID @Model.Id · @Model.Category</span>
             <h1 id="product-title">@Model.Name</h1>
             <p class="detail-description">@Model.Description</p>
+            <p class="category">Thương hiệu: @Model.Brand · Giới tính: @Model.Gender</p>
             <div class="detail-price">
                 @await Html.PartialAsync("_PriceDisplay", new PriceDisplayModel(Model.OldPrice, Model.Price))
             </div>
             <fieldset class="size-picker" disabled="@(isAdmin ? "disabled" : null)">
                     <legend>Chọn size</legend>
                     <div class="size-options">
-                        @foreach (var size in sizes)
+                        @foreach (var size in displaySizes)
                         {
                             var sizeId = $"size-{size}";
-                            <input id="@sizeId" type="radio" name="shoe-size" value="@size" />
-                            <label for="@sizeId">@size</label>
+                            var available = sizes.Contains(size);
+                            <input class="btn-check" id="@sizeId" type="radio" name="shoe-size" value="@size" autocomplete="off" disabled="@(!available)" aria-label="@(available ? $"Size {size}" : $"Size {size} không có sẵn")" />
+                            <label class="btn btn-outline-secondary size-option @(available ? "" : "size-option-unavailable")" for="@sizeId" title="@(available ? $"Size {size}" : "Không có sẵn")">@size</label>
                         }
                     </div>
-                    <p id="size-hint" class="size-hint" aria-live="polite">Vui lòng chọn size trước khi thêm vào giỏ.</p>
+                    <p id="size-hint" class="size-hint" aria-live="polite">@(sizes.Length == 0 ? "Sản phẩm hiện không có size nào có sẵn." : "Vui lòng chọn size trước khi thêm vào giỏ.")</p>
             </fieldset>
             <div class="detail-prices">
-                @if (isAdmin)
+                @if (isAdmin || sizes.Length == 0)
                 {
-                    <button class="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button>
+                    <button class="btn btn-accent add-to-cart-button" type="button" disabled>Thêm vào giỏ</button>
                 }
                 else
                 {
