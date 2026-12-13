@@ -28,7 +28,14 @@ Sau khi đã cấu hình `ConnectionStrings:GiayPho` và chạy ứng dụng th�
 - [Mở báo cáo doanh thu](http://localhost:5000/Admin/Revenue)
 - [Mở UI components](http://localhost:5000/components.html)
 
-Các link này là **live local preview**, chỉ hoạt động khi ứng dụng kết nối được SQL Server và server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Admin cần đăng nhập để vào các trang quản trị.
+Các link này là **live local preview**, chỉ hoạt động khi ứng dụng kết nối được SQL Server và server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Người khác mở link `localhost` trên máy của họ sẽ không truy cập được server của bạn.
+
+Tài khoản dùng để xem preview:
+
+- **Admin** (trang Admin, Đơn hàng, Doanh thu): `admin@giaypho.local` / `Admin@123`
+- **Khách hàng**: `customer1@giaypho.local` / `Customer@123`
+
+Hai tài khoản demo mặc định được lưu trong bảng SQL Server `dbo.Accounts` nếu chưa tồn tại; chạy lại ứng dụng không đặt lại mật khẩu hoặc ghi đè/xóa tài khoản hiện có. Database đã dùng với phiên bản cũ có thể vẫn còn account demo bổ sung. Cần cấu hình connection string SQL Server theo phần trên trước khi đăng nhập.
 
 Trên macOS có thể nhấp đúp [Chay-GiayPho.command](./Chay-GiayPho.command). Script ưu tiên SDK do dotnetup cài trong thư mục người dùng, sau đó dùng `dotnet` trên PATH. Nếu máy có nhiều SDK, chọn SDK 10 để chạy project.
 
@@ -38,13 +45,12 @@ Build:
 dotnet build
 ```
 
-Tài khoản demo (được tạo trong bảng SQL Server `Accounts` nếu chưa tồn tại):
+Tài khoản demo mặc định:
 
 - Admin: `admin@giaypho.local` / `Admin@123`
-- Khách hàng 1: `customer1@giaypho.local` / `Customer@123`
-- Khách hàng 2: `customer2@giaypho.local` / `Customer@123`
+- Khách hàng: `customer1@giaypho.local` / `Customer@123`
 
-Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQL Server; mật khẩu rõ không được lưu. Khi khởi động SQL Server database mới, ứng dụng nhập account từ `App_Data/users.json` (nếu có) khi bảng `Accounts` còn trống, sau đó tạo account demo còn thiếu. Đây là mật khẩu mẫu; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
+Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQL Server; mật khẩu rõ không được lưu. Đây là mật khẩu mẫu; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
 
 ## Chức năng hiện có
 
@@ -95,13 +101,33 @@ Size hiện là **danh sách size có bán**, chưa có tồn kho từng size. A
 | Đường dẫn ảnh sản phẩm | Cột `dbo.Products.Image` |
 | Nội dung ảnh | File tĩnh trong [wwwroot/images](./wwwroot/images) |
 
-Khi khởi động, EF Core tạo database/schema nếu chưa có; [Seed.sql](./Database/Seed.sql) được áp dụng idempotent để nạp **30 sản phẩm**, size và **10 đơn demo**. `UserStore` tạo 1 Admin và 2 khách hàng trong `Accounts` nếu chưa có, và hash mật khẩu trước khi lưu. Trên SQL Server mới, seed sẽ cho 30 product rows, mỗi row có một tên ảnh; các file ảnh mẫu được theo dõi trong Git.
+### Dữ liệu demo và khởi tạo
 
-Schema đầy đủ và quan hệ SQL Server được mô tả trong [Schema.sql](./Database/Schema.sql); ứng dụng tạo schema từ model EF Core bằng `EnsureCreated` khi khởi động. [Verify.sql](./Database/Verify.sql) kiểm tra số account, sản phẩm, ảnh tham chiếu và đơn hàng. Orders demo có đủ bốn trạng thái; seed không nhân đôi dữ liệu khi khởi động lại.
+Trên một database mới, ứng dụng tạo schema SQL Server từ model EF Core rồi khởi tạo dữ liệu mẫu:
 
-Xóa sản phẩm sẽ xóa size liên quan; chi tiết đơn giữ tên/giá sản phẩm dạng snapshot và ProductId thành NULL. SQL Server lưu đường dẫn ảnh, còn bytes ảnh được phục vụ từ `wwwroot/images` thay vì lưu BLOB. Mỗi sản phẩm mẫu có một ảnh riêng; ảnh admin tải lên là file riêng trong thư mục đó.
+- **30 sản phẩm** và size tương ứng; mỗi sản phẩm có một tên file ảnh trong `Products.Image`.
+- **10 đơn demo** cùng chi tiết đơn, trải trên các trạng thái để minh họa quản trị và doanh thu.
+- **2 tài khoản demo** trong `Accounts`: 1 Admin và 1 khách hàng. Password được hash trước khi lưu.
 
-Database SQLite cũ trong `App_Data/products.db` **không tự động được nhập** vào SQL Server; sản phẩm/đơn hàng đã chỉnh sửa ở database cũ cần được export/import riêng nếu muốn giữ. Account từ `App_Data/users.json` được nhập một lần theo mô tả trên. SQL Server database không được commit lên Git. Hãy sao lưu SQL Server và các ảnh tải lên; [Verify.sql](./Database/Verify.sql) kiểm tra dữ liệu sau seed.
+`[Seed.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Seed.sql)` chỉ thêm sản phẩm khi bảng `Products` trống và chỉ thêm đơn khi bảng `Orders` trống. Tài khoản demo chỉ được thêm nếu email chưa tồn tại. Ứng dụng có thể kiểm tra/chạy các bước khởi tạo khi start, nhưng **không xóa dữ liệu, không ghi đè sản phẩm/đơn đã có, và không nhân bản các dòng demo mỗi lần chạy**. Sau lần khởi tạo đầu tiên, thay đổi và đơn mới được lưu bền vững trong SQL Server. Không xóa database để “reset” nếu cần giữ dữ liệu.
+
+SQL Server database đã được khởi tạo từ phiên bản trước có thể vẫn còn tài khoản demo cũ; phiên bản mới không tự xóa account đó để tránh làm mất dữ liệu. Trên database mới, hai account mặc định là Admin và khách hàng ở trên.
+
+Schema đầy đủ nằm ở `[Schema.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Schema.sql)` và được EF Core tạo tự động khi khởi động nếu database chưa có bảng. `[Verify.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Verify.sql)` dùng trong SSMS/Azure Data Studio để kiểm tra số account, sản phẩm, tham chiếu ảnh và đơn hàng.
+
+### Ảnh, sao lưu và chuyển máy
+
+SQL Server lưu đường dẫn ảnh; file ảnh mẫu nằm trong `wwwroot/images` và được đóng gói cùng source. Ảnh admin tải lên cũng được lưu thành file trong thư mục này, không lưu BLOB trong SQL Server. Khi sao lưu/chuyển project, cần giữ cả database SQL Server **và** các ảnh tải lên.
+
+Có thể sao lưu online theo một trong các cách sau:
+
+1. **Azure SQL / SQL Server được quản lý:** bật và kiểm tra chính sách automatic backup/retention của dịch vụ; thử restore định kỳ để chắc chắn bản sao dùng được.
+2. **SQL Server tự quản lý:** tạo file `.bak` theo lịch, rồi tải bản sao mã hóa lên Azure Blob Storage, OneDrive/SharePoint hoặc một kho cloud riêng có phân quyền và MFA. Không đưa `.bak`, password hay connection string lên GitHub hoặc link công khai.
+3. Đồng bộ `wwwroot/images` (đặc biệt ảnh admin đã tải lên) riêng lên nơi lưu trữ an toàn; bản backup SQL chỉ có tên/đường dẫn ảnh.
+
+### Chạy project từ ZIP trên máy khác
+
+ZIP chứa source, `Database/Seed.sql`, schema và ảnh mẫu; nó **không** chứa database SQL Server, tài khoản kết nối, hoặc dữ liệu đang chạy trên máy này. Trên máy khác, cài .NET SDK 10, giải nén project, cấu hình connection string SQL Server riêng bằng User Secrets/biến môi trường theo phần **Chạy ứng dụng**, rồi chạy `dotnet restore` và `dotnet run --launch-profile http`. SQL Server phải chạy và truy cập được; nếu database mới, ứng dụng tự tạo schema và dữ liệu demo khi khởi động. Nếu cần tiếp tục dùng database hiện tại, phải khôi phục `.bak` lên SQL Server đích và dùng connection string trỏ tới database đã khôi phục. File `.zip` một mình không thể mang theo/chạy SQL Server database.
 
 ## Component và quy ước UI
 
