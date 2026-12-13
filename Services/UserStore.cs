@@ -1,54 +1,59 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using GiayPho.Models;
+using Microsoft.Data.Sqlite;
 
 namespace GiayPho.Services;
 
 public sealed class UserStore
 {
-    private readonly string filePath;
-    private readonly object sync = new();
-    private List<AppUser> users;
+    private readonly string connectionString;
 
     public UserStore(IWebHostEnvironment environment)
     {
         var directory = Path.Combine(environment.ContentRootPath, "App_Data");
         Directory.CreateDirectory(directory);
-        filePath = Path.Combine(directory, "users.json");
-        users = Load();
-
-        if (users.Count == 0)
+        connectionString = new SqliteConnectionStringBuilder
         {
-            users.Add(new AppUser
-            {
-                Email = "admin@giaypho.local",
-                DisplayName = "Giày Phố Admin",
-                PasswordHash = HashPassword("Admin@123"),
-                Role = "Admin"
-            });
-            Save();
-        }
+            DataSource = Path.Combine(directory, "products.db"),
+            ForeignKeys = true
+        }.ToString();
+
+        using var connection = Open();
+        ImportLegacyUsers(connection, Path.Combine(directory, "users.json"));
+        EnsureDemoUser(connection, "admin@giaypho.local", "Giày Phố Admin", "Admin@123", "Admin");
+        EnsureDemoUser(connection, "customer1@giaypho.local", "Khách hàng mẫu 1", "Customer@123", "User");
+        EnsureDemoUser(connection, "customer2@giaypho.local", "Khách hàng mẫu 2", "Customer@123", "User");
     }
 
     public AppUser? FindByEmail(string email)
     {
-        lock (sync)
-        {
-            return users.FirstOrDefault(user => user.Email.Equals(email.Trim(), StringComparison.OrdinalIgnoreCase));
-        }
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT Email, DisplayName, PasswordHash, Role FROM Accounts WHERE Email = $email;";
+        command.Parameters.AddWithValue("$email", email.Trim());
+        using var reader = command.ExecuteReader();
+        return reader.Read()
+            ? new AppUser
+            {
+                Email = reader.GetString(0),
+                DisplayName = reader.GetString(1),
+                PasswordHash = reader.GetString(2),
+                Role = reader.GetString(3)
+            }
+            : null;
     }
 
     public bool Add(AppUser user)
     {
-        lock (sync)
-        {
-            if (users.Any(existing => existing.Email.Equals(user.Email, StringComparison.OrdinalIgnoreCase)))
-                return false;
-
-            users.Add(user);
-            Save();
-            return true;
-        }
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
+            VALUES ($email, $displayName, $passwordHash, $role);
+            """;
+        BindAccount(command, user);
+        return command.ExecuteNonQuery() > 0;
     }
 
     public static string HashPassword(string password)
@@ -76,22 +81,77 @@ public sealed class UserStore
         }
     }
 
-    private List<AppUser> Load()
+    private SqliteConnection Open()
     {
-        if (!File.Exists(filePath)) return [];
+        var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        return connection;
+    }
+
+    private static void ImportLegacyUsers(SqliteConnection connection, string filePath)
+    {
+        using var countCommand = connection.CreateCommand();
+        countCommand.CommandText = "SELECT COUNT(*) FROM Accounts;";
+        if (Convert.ToInt32(countCommand.ExecuteScalar()) > 0 || !File.Exists(filePath)) return;
+
+        List<AppUser> legacyUsers;
         try
         {
-            return JsonSerializer.Deserialize<List<AppUser>>(File.ReadAllText(filePath)) ?? [];
+            legacyUsers = JsonSerializer.Deserialize<List<AppUser>>(File.ReadAllText(filePath)) ?? [];
         }
         catch (JsonException)
         {
-            return [];
+            return;
         }
+
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
+            VALUES ($email, $displayName, $passwordHash, $role);
+            """;
+        command.Parameters.Add("$email", SqliteType.Text);
+        command.Parameters.Add("$displayName", SqliteType.Text);
+        command.Parameters.Add("$passwordHash", SqliteType.Text);
+        command.Parameters.Add("$role", SqliteType.Text);
+        foreach (var user in legacyUsers.Where(user =>
+                     !string.IsNullOrWhiteSpace(user.Email) &&
+                     !string.IsNullOrWhiteSpace(user.DisplayName) &&
+                     !string.IsNullOrWhiteSpace(user.PasswordHash) &&
+                     user.Role is "Admin" or "User"))
+        {
+            command.Parameters["$email"].Value = user.Email.Trim();
+            command.Parameters["$displayName"].Value = user.DisplayName.Trim();
+            command.Parameters["$passwordHash"].Value = user.PasswordHash;
+            command.Parameters["$role"].Value = user.Role;
+            command.ExecuteNonQuery();
+        }
+        transaction.Commit();
     }
 
-    private void Save()
+    private static void EnsureDemoUser(SqliteConnection connection, string email, string displayName, string password, string role)
     {
-        var json = JsonSerializer.Serialize(users, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(filePath, json);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT OR IGNORE INTO Accounts (Email, DisplayName, PasswordHash, Role)
+            VALUES ($email, $displayName, $passwordHash, $role);
+            """;
+        BindAccount(command, new AppUser
+        {
+            Email = email,
+            DisplayName = displayName,
+            PasswordHash = HashPassword(password),
+            Role = role
+        });
+        command.ExecuteNonQuery();
+    }
+
+    private static void BindAccount(SqliteCommand command, AppUser user)
+    {
+        command.Parameters.AddWithValue("$email", user.Email.Trim());
+        command.Parameters.AddWithValue("$displayName", user.DisplayName.Trim());
+        command.Parameters.AddWithValue("$passwordHash", user.PasswordHash);
+        command.Parameters.AddWithValue("$role", user.Role);
     }
 }

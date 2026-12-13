@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<UserStore>();
 builder.Services.AddSingleton<ProductStore>();
+builder.Services.AddSingleton<OrderStore>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -18,6 +19,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 _ = app.Services.GetRequiredService<ProductStore>();
+_ = app.Services.GetRequiredService<OrderStore>();
+_ = app.Services.GetRequiredService<UserStore>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

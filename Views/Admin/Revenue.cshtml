@@ -1,0 +1,42 @@
+@model AdminRevenueViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Phân tích doanh thu";
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<section class="shell admin-page" aria-labelledby="revenue-title">
+    <div class="admin-heading">
+        <div><span class="category">Quản trị · Phân tích</span><h1 id="revenue-title">Doanh thu</h1><p>Chỉ tính đơn Đã thanh toán và Đã giao; đơn Mới và Đã hủy không được tính.</p></div>
+        <a class="btn btn-outline-secondary" asp-action="Orders" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">Đơn hàng trong ngày</a>
+    </div>
+
+    <form class="admin-date-filter card card-body" asp-action="Revenue" method="get">
+        <div class="admin-form-field">
+            <label class="form-label" for="revenue-date">Ngày thống kê</label>
+            <input id="revenue-date" class="form-control" type="date" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+        </div>
+        <button class="btn btn-primary" type="submit">Cập nhật thống kê</button>
+    </form>
+
+    <div class="revenue-summary" aria-label="Tổng doanh thu đến ngày @Model.SelectedDate.ToString("dd/MM/yyyy")">
+        <article class="card"><div class="card-body"><span>Trong ngày · @Model.SelectedDate.ToString("dd/MM/yyyy")</span><strong>@Model.DayRevenue.ToString("N0", culture) đ</strong></div></article>
+        <article class="card"><div class="card-body"><span>Trong tháng · @Model.SelectedDate.ToString("MM/yyyy")</span><strong>@Model.MonthRevenue.ToString("N0", culture) đ</strong></div></article>
+        <article class="card"><div class="card-body"><span>Trong năm · @Model.SelectedDate.Year</span><strong>@Model.YearRevenue.ToString("N0", culture) đ</strong></div></article>
+    </div>
+
+    <section class="card card-body revenue-chart-card" aria-labelledby="revenue-chart-title">
+        <div class="admin-section-heading"><div><h2 id="revenue-chart-title">Doanh thu 7 ngày</h2><p class="text-body-secondary mb-0">Từ @Model.DailyRevenue[0].Date.ToString("dd/MM") đến @Model.SelectedDate.ToString("dd/MM/yyyy")</p></div></div>
+        <div class="revenue-chart" role="list" aria-label="Doanh thu mỗi ngày trong 7 ngày đến ngày được chọn">
+            @foreach (var point in Model.DailyRevenue)
+            {
+                var height = point.Amount == 0 ? 3 : Math.Max(8, (double)point.Amount / Model.ChartMaximum * 100);
+                <div class="revenue-chart-day" role="listitem" aria-label="@point.Date.ToString("dd/MM/yyyy"): @point.Amount.ToString("N0", culture) đồng">
+                    <strong>@point.Amount.ToString("N0", culture) đ</strong>
+                    <div class="revenue-bar-track" aria-hidden="true"><span class="revenue-bar-fill" style="height: @(height.ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                    <span>@point.Date.ToString("dd/MM")</span>
+                </div>
+            }
+        </div>
+    </section>
+</section>

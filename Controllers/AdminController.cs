@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GiayPho.Controllers;
 
 [Authorize(Roles = "Admin")]
-public sealed class AdminController(ProductStore productStore, IWebHostEnvironment environment) : Controller
+public sealed class AdminController(ProductStore productStore, OrderStore orderStore, IWebHostEnvironment environment) : Controller
 {
     [HttpGet]
     public IActionResult Dashboard()
@@ -89,6 +89,50 @@ public sealed class AdminController(ProductStore productStore, IWebHostEnvironme
         productStore.Delete(id);
         TempData["AdminMessage"] = "Đã xóa sản phẩm.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Orders(DateOnly? date)
+    {
+        var selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today);
+        return View(new AdminOrdersViewModel(selectedDate, orderStore.GetOrders(selectedDate)));
+    }
+
+    [HttpGet]
+    public IActionResult Order(int id)
+    {
+        var order = orderStore.GetOrder(id);
+        return order is null ? NotFound() : View(order);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult UpdateOrderStatus(int id, string status)
+    {
+        if (!OrderStatuses.All.Contains(status, StringComparer.Ordinal))
+        {
+            TempData["AdminMessage"] = "Trạng thái đơn hàng không hợp lệ.";
+            return RedirectToAction(nameof(Order), new { id });
+        }
+
+        if (!orderStore.UpdateStatus(id, status)) return NotFound();
+        TempData["AdminMessage"] = "Đã cập nhật trạng thái đơn hàng.";
+        return RedirectToAction(nameof(Order), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Revenue(DateOnly? date)
+    {
+        var selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today);
+        var totals = orderStore.GetRevenue(selectedDate);
+        var startDate = selectedDate.AddDays(-6);
+        var amounts = orderStore.GetDailyRevenue(startDate, selectedDate);
+        var daily = Enumerable.Range(0, 7)
+            .Select(offset => startDate.AddDays(offset))
+            .Select(day => new DailyRevenue(day, amounts.GetValueOrDefault(day)))
+            .ToArray();
+
+        return View(new AdminRevenueViewModel(selectedDate, totals.Day, totals.Month, totals.Year, daily));
     }
 
     private ProductFormModel PrepareForm(ProductFormModel model)

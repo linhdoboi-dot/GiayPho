@@ -1,0 +1,46 @@
+@model AdminOrdersViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<section class="shell admin-page" aria-labelledby="orders-title">
+    <div class="admin-heading">
+        <div><span class="category">Quản trị · Bán hàng</span><h1 id="orders-title">Đơn hàng</h1><p>Chọn ngày để xem các đơn đã ghi nhận.</p></div>
+        <a class="btn btn-accent" asp-action="Revenue">Xem doanh thu</a>
+    </div>
+
+    <form class="admin-date-filter card card-body" asp-action="Orders" method="get">
+        <div class="admin-form-field">
+            <label class="form-label" for="orders-date">Ngày đặt hàng</label>
+            <input id="orders-date" class="form-control" type="date" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+        </div>
+        <button class="btn btn-primary" type="submit">Xem đơn hàng</button>
+    </form>
+
+    <p class="text-body-secondary">@Model.Orders.Count đơn hàng · @Model.SelectedDate.ToString("dd/MM/yyyy")</p>
+    <div class="table-responsive border rounded-3">
+        <table class="table align-middle mb-0 admin-table order-table">
+            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Thời gian</th><th>Số lượng</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Orders.Count == 0)
+            {
+                <tr><td class="admin-empty-row" colspan="7">Không có đơn hàng trong ngày đã chọn.</td></tr>
+            }
+            @foreach (var order in Model.Orders)
+            {
+                <tr>
+                    <td><strong>@order.OrderNumber</strong></td>
+                    <td><span class="order-customer">@order.CustomerName</span><small>@order.CustomerEmail</small></td>
+                    <td>@order.CreatedAt.ToString("HH:mm")</td>
+                    <td>@order.ItemCount</td>
+                    <td>@order.TotalAmount.ToString("N0", culture) đ</td>
+                    <td><span class="badge order-status order-status-@order.Status.ToLowerInvariant()">@OrderStatuses.Label(order.Status)</span></td>
+                    <td><a class="btn btn-link" asp-action="Order" asp-route-id="@order.Id">Chi tiết</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

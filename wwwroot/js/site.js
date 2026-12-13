@@ -325,10 +325,18 @@ cartCheckout?.addEventListener("click", () => {
         window.location.assign(cartCheckout.dataset.loginUrl);
         return;
     }
-    window.location.assign("/Checkout/Success");
+    const checkoutForm = document.querySelector("#checkout-form");
+    const cartJson = document.querySelector("#cart-json");
+    if (!checkoutForm || !cartJson) return;
+    cartJson.value = JSON.stringify(Object.values(cart).map(item => ({
+        productId: Number(item.productId),
+        size: item.size ? Number(item.size) : null,
+        quantity: Number(item.quantity)
+    })));
+    checkoutForm.requestSubmit();
 });
 
-if (window.location.pathname === "/Checkout/Success") {
+if (window.location.pathname.startsWith("/Checkout/Success")) {
     cart = {};
     sessionStorage.removeItem(cartKey);
 }

@@ -24,6 +24,10 @@
                 {
                     <span class="account-name">@User.Identity.Name</span>
                 }
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-primary" asp-controller="Admin" asp-action="Dashboard">Quản trị</a>
+                }
                 @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
                 {
                     <form asp-controller="Auth" asp-action="Logout" method="post">
@@ -48,6 +52,8 @@
                     <nav class="nav nav-pills flex-column admin-sidebar-nav">
                         <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Dashboard"><span>⌂</span>Tổng quan</a>
                         <a class="nav-link @(new[] {"Index", "Create", "Edit" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Index"><span>▦</span>Sản phẩm</a>
+                        <a class="nav-link @(new[] {"Orders", "Order" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Orders"><span>▤</span>Đơn hàng</a>
+                        <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Revenue", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Revenue"><span>▥</span>Doanh thu</a>
                     </nav>
                     <div class="nav nav-pills flex-column admin-sidebar-bottom">
                         <a class="nav-link" asp-controller="Home" asp-action="Index"><span>↗</span>Về cửa hàng</a>

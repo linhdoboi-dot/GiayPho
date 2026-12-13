@@ -1,6 +1,6 @@
 # Giày Phố
 
-Website bán giày dùng ASP.NET Core MVC (.NET 10) và Bootstrap 5.3.3. Bản hiện tại phục vụ chạy local và demo giao diện khách hàng, quản trị sản phẩm.
+Website bán giày dùng ASP.NET Core MVC (.NET 10), Bootstrap 5.3.3 và SQLite. Sản phẩm, tài khoản, đơn hàng và chi tiết đơn được lưu trong cùng database SQLite; ảnh là file tĩnh cục bộ có đường dẫn trong bảng sản phẩm.
 
 ## Chạy ứng dụng
 
@@ -13,9 +13,17 @@ dotnet run --launch-profile http
 
 Giữ cửa sổ Terminal mở khi sử dụng website. Nhấn `Ctrl+C` để dừng.
 
-- Website: <http://localhost:5000>
-- Quản trị: <http://localhost:5000/Admin>
-- Component UI: <http://localhost:5000/components.html>
+## Live preview
+
+Sau khi chạy ứng dụng ở trên, nhấp để mở trang đang chạy:
+
+- [Mở storefront](http://localhost:5000/)
+- [Mở trang Admin](http://localhost:5000/Admin)
+- [Mở quản lý đơn hàng](http://localhost:5000/Admin/Orders)
+- [Mở báo cáo doanh thu](http://localhost:5000/Admin/Revenue)
+- [Mở UI components](http://localhost:5000/components.html)
+
+Các link này là **live local preview**, hoạt động khi server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Admin cần đăng nhập để vào các trang quản trị.
 
 Trên macOS có thể nhấp đúp [Chay-GiayPho.command](./Chay-GiayPho.command). Script ưu tiên SDK do dotnetup cài trong thư mục người dùng, sau đó dùng `dotnet` trên PATH. Nếu máy có nhiều SDK, chọn SDK 10 để chạy project.
 
@@ -25,12 +33,13 @@ Build:
 dotnet build
 ```
 
-Tài khoản admin mẫu, được tạo khi chưa có dữ liệu tài khoản:
+Tài khoản demo cục bộ (được tạo trong bảng `Accounts` nếu chưa tồn tại):
 
-- Email: `admin@giaypho.local`
-- Mật khẩu: `Admin@123`
+- Admin: `admin@giaypho.local` / `Admin@123`
+- Khách hàng 1: `customer1@giaypho.local` / `Customer@123`
+- Khách hàng 2: `customer2@giaypho.local` / `Customer@123`
 
-Khách hàng tạo tài khoản qua trang Đăng ký. Dữ liệu tài khoản cục bộ được giữ qua các lần khởi động.
+Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQLite; mật khẩu rõ không được lưu. Khi nâng cấp từ bản cũ, ứng dụng nhập tài khoản từ `App_Data/users.json` một lần nếu bảng `Accounts` còn trống; file JSON cũ được giữ nguyên làm bản sao, các lần đăng nhập/đăng ký sau dùng SQLite. Đây là mật khẩu mẫu để chạy local; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
 
 ## Chức năng hiện có
 
@@ -42,7 +51,8 @@ Khách hàng tạo tài khoản qua trang Đăng ký. Dữ liệu tài khoản c
 - Sắp xếp giá tăng hoặc giảm; phân trang giữ các điều kiện đang dùng.
 - Chọn size, thêm giỏ, tăng/giảm số lượng, xóa từng sản phẩm hoặc xóa giỏ. Giảm từ số lượng 1 chuyển thành thao tác xóa.
 - Giỏ hàng lưu trong `sessionStorage` của trình duyệt. Khách chưa đăng nhập được chuyển tới đăng nhập khi thanh toán.
-- Trang kết quả thanh toán hiện là **demo**: tạo mã hiển thị và xóa giỏ; chưa lưu đơn hàng hoặc xử lý thanh toán thực tế.
+- Khi thanh toán demo, server kiểm tra sản phẩm/size/số lượng, tự lấy giá hiện tại từ database và lưu đơn cùng chi tiết vào SQLite. Giỏ hàng được xóa sau khi tạo đơn thành công.
+- Đây chưa phải cổng thanh toán thật: đơn mới được tạo ở trạng thái **Mới**, không có thu tiền trực tuyến.
 
 ### Quản trị
 
@@ -52,6 +62,9 @@ Khách hàng tạo tài khoản qua trang Đăng ký. Dữ liệu tài khoản c
 - Ảnh nằm một hàng riêng; giá gốc và giá bán nằm cùng hàng trên desktop.
 - Xóa có Bootstrap Modal xác nhận, hiển thị tên sản phẩm in đậm và ID. Thông báo thêm/sửa/xóa dùng Toast, tự ẩn sau 5 giây.
 - Kết quả lọc hiển thị “Tìm thấy X sản phẩm trong tổng số Y.”; **Đặt lại** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
+- Khi đăng nhập Admin, nút **Quản trị** xuất hiện trên storefront; sidebar admin có tab **Đơn hàng** và **Doanh thu**.
+- Đơn hàng: chọn ngày, xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy.
+- Doanh thu: chọn ngày để xem tổng ngày/tháng/năm và biểu đồ doanh thu 7 ngày kết thúc ở ngày đó. Doanh thu tính các đơn **Đã thanh toán** và **Đã giao**; loại trừ Mới và Đã hủy.
 - Khi admin xem storefront: có Giỏ hàng ở ngoài cùng bên phải, ẩn Đăng xuất trên top nav; thao tác mua trong trang chi tiết bị vô hiệu hóa. Đăng xuất vẫn nằm trong sidebar quản trị.
 
 ## Bộ lọc và dữ liệu size
@@ -72,10 +85,16 @@ Hiện sử dụng **SQLite qua Microsoft.Data.Sqlite**, chưa dùng Entity Fram
 |---|---|
 | Sản phẩm | `App_Data/products.db` |
 | Size sản phẩm | Bảng `ProductSizes` trong cùng database |
-| Tài khoản | `App_Data/users.json` |
-| Ảnh sản phẩm | [wwwroot/images](./wwwroot/images) |
+| Đơn hàng và chi tiết | Bảng `Orders` và `OrderItems` trong cùng database |
+| Tài khoản và role | Bảng `Accounts` trong `App_Data/products.db` |
+| Đường dẫn ảnh sản phẩm | Cột `Products.Image` trong SQLite |
+| Nội dung ảnh | File tĩnh trong [wwwroot/images](./wwwroot/images) |
 
-Database được tạo tự động, gồm `Products` và `ProductSizes`; xóa sản phẩm xóa các size liên quan. Có 30 sản phẩm mẫu, mỗi sản phẩm có ảnh. Seed chạy một lần trong transaction, không nạp đè sản phẩm đã sửa hoặc khôi phục sản phẩm đã xóa khi khởi động lại.
+Đã kiểm tra database local: **30 sản phẩm**, **30 tên ảnh riêng biệt** và không có sản phẩm thiếu đường dẫn ảnh; cả 30 file ảnh tương ứng đều tồn tại trong `wwwroot/images`. SQLite có **3 tài khoản** (1 Admin, 2 User/khách hàng) và các bảng đơn hàng. Kết quả kiểm tra được tạo sau khi ứng dụng khởi tạo database; database cá nhân không nằm trong Git.
+
+Khi chạy ứng dụng, `ProductStore` tạo `Products`/`ProductSizes` và nạp 30 sản phẩm mẫu vào SQLite; mỗi dòng sản phẩm chứa một tên file ảnh trong cột `Products.Image`. `OrderStore` áp dụng [Orders.sql](./Database/Orders.sql) để tạo bảng `Accounts`, `Orders`, `OrderItems` và thêm 10 đơn demo gần ngày hiện tại. `UserStore` lưu/đọc account trong `Accounts`, đồng thời tạo bổ sung 1 admin và 2 khách hàng demo nếu chưa tồn tại. Các đơn mẫu có đủ bốn trạng thái và chi tiết sản phẩm. Seed idempotent, không tạo trùng khi khởi động lại.
+
+Xóa sản phẩm sẽ xóa size liên quan; chi tiết đơn giữ tên/giá sản phẩm dạng snapshot. Database chứa thông tin và đường dẫn ảnh, còn bytes của ảnh được phục vụ từ thư mục web tĩnh thay vì lưu BLOB trong SQLite. `Database/Orders.sql` được nhúng vào ứng dụng và chạy khi khởi động. Schema sản phẩm và seed 30 dòng hiện được quản lý trong `Services/ProductStore.cs`/`Services/ProductSeed.cs`; account, product, order và order-item records đều được lưu trong cùng SQLite, chưa dùng Entity Framework hay SQL Server.
 
 Các bước chuyển dữ liệu tự chạy theo `PRAGMA user_version`:
 
@@ -85,7 +104,7 @@ Các bước chuyển dữ liệu tự chạy theo `PRAGMA user_version`:
 
 Thương hiệu mẫu gồm Nike, Adidas, Puma, New Balance, Vans, Converse, Jordan và Khác. Dữ liệu giới tính cũ chưa xác định được giữ là “Chưa cập nhật” để sửa trong admin.
 
-Các file database và tài khoản cục bộ được loại khỏi Git. Để sao lưu hoặc chuyển máy, dừng ứng dụng rồi sao chép dữ liệu trong `App_Data` và ảnh đã tải lên. Không ghi đè dữ liệu đang được sử dụng.
+Database SQLite được loại khỏi Git; source code tự tạo schema, tài khoản demo, sản phẩm demo và đơn demo khi chạy trên máy mới. Chạy [Verify.sql](./Database/Verify.sql) để xem số account/sản phẩm/đơn và kiểm tra tham chiếu ảnh trong SQL; để kiểm tra bytes của ảnh, đối chiếu các giá trị `Products.Image` với các file trong `wwwroot/images`. Ảnh mẫu được theo dõi trong Git; ảnh admin tải lên là file riêng trong `wwwroot/images`. Để sao lưu hoặc chuyển máy, dừng ứng dụng rồi sao chép `App_Data/products.db` và ảnh đã tải lên. Không ghi đè database đang được sử dụng.
 
 ## Component và quy ước UI
 
@@ -115,10 +134,7 @@ Gallery có 5 ô **Default, Hover, Pressed, Focus, Disabled** cho từng loại 
 
 ## Tình trạng so với yêu cầu đồ án
 
-Yêu cầu môn học sử dụng .NET Core MVC, Entity Framework và SQL Server. Bản hiện tại **chưa hoàn tất yêu cầu đồ án**; các phần còn cần triển khai/đối chiếu:
+Yêu cầu môn học có thể yêu cầu .NET Core MVC, Entity Framework và SQL Server. Bản hiện tại dùng MVC và SQLite, nên cần xác nhận với giảng viên liệu SQLite có được chấp nhận. Các phần còn cần triển khai/đối chiếu:
 
-- Chuyển lưu trữ sang Entity Framework và SQL Server; chuẩn bị file SQL tạo database để nộp.
-- Bảo đảm dữ liệu nộp có 1 admin, 2 khách hàng và ít nhất 30 sản phẩm có ảnh.
-- Lưu đơn hàng và chi tiết đơn khi thanh toán; quản lý theo ngày, xem chi tiết, cập nhật trạng thái đơn.
-- Tính doanh thu ngày/tháng/năm và biểu đồ doanh thu 7 ngày theo ngày được chọn.
+- Nếu bắt buộc, chuyển lưu trữ sang Entity Framework/SQL Server và xác nhận quy trình nộp database.
 - Kiểm tra toàn bộ luồng khách hàng/admin và chuẩn bị ZIP project, SQL, video thuyết minh theo yêu cầu giảng viên.
