@@ -64,13 +64,13 @@
     </div>
     <div class="admin-form-field">
         <label class="form-label" asp-for="OldPrice">Giá gốc</label>
-        <input asp-for="OldPrice" class="form-control" type="number" min="1" />
+        <input asp-for="OldPrice" class="form-control" type="number" min="1" data-clear-zero-on-focus />
         <span asp-validation-for="OldPrice" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field">
-        <label class="form-label" asp-for="Price">Giá bán</label>
-        <input asp-for="Price" class="form-control" type="number" min="1" />
-        <small>Giá bán thấp hơn giá gốc sẽ được tính là đang giảm giá.</small>
+        <label class="form-label" asp-for="Price">Giá giảm</label>
+        <input asp-for="Price" class="form-control" type="number" min="0" data-clear-zero-on-focus />
+        <small>Không nhập nếu không giảm giá; để 0 cũng được tính là không giảm.</small>
         <span asp-validation-for="Price" class="invalid-feedback d-block"></span>
     </div>
     <div class="admin-form-field admin-form-wide">

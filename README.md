@@ -18,25 +18,6 @@ Thay `YOUR_SERVER`, `YOUR_USER`, `YOUR_PASSWORD` bằng thông tin SQL Server c�
 
 Giữ cửa sổ Terminal mở khi sử dụng website. Nhấn `Ctrl+C` để dừng.
 
-## Live preview
-
-Sau khi đã cấu hình `ConnectionStrings:GiayPho` và chạy ứng dụng thành công, nhấp để mở trang đang chạy:
-
-- [Mở storefront](http://localhost:5000/)
-- [Mở trang Admin](http://localhost:5000/Admin)
-- [Mở quản lý đơn hàng](http://localhost:5000/Admin/Orders)
-- [Mở báo cáo doanh thu](http://localhost:5000/Admin/Revenue)
-- [Mở UI components](http://localhost:5000/components.html)
-
-Các link này là **live local preview**, chỉ hoạt động khi ứng dụng kết nối được SQL Server và server đang chạy trên máy của bạn; repository hiện chưa được deploy lên hosting công khai. Người khác mở link `localhost` trên máy của họ sẽ không truy cập được server của bạn.
-
-Tài khoản dùng để xem preview:
-
-- **Admin** (trang Admin, Đơn hàng, Doanh thu): `admin@giaypho.local` / `Admin@123`
-- **Khách hàng**: `customer1@giaypho.local` / `Customer@123`
-
-Hai tài khoản demo mặc định được lưu trong bảng SQL Server `dbo.Accounts` nếu chưa tồn tại; chạy lại ứng dụng không đặt lại mật khẩu hoặc ghi đè/xóa tài khoản hiện có. Database đã dùng với phiên bản cũ có thể vẫn còn account demo bổ sung. Cần cấu hình connection string SQL Server theo phần trên trước khi đăng nhập.
-
 Trên macOS có thể nhấp đúp [Chay-GiayPho.command](./Chay-GiayPho.command). Script ưu tiên SDK do dotnetup cài trong thư mục người dùng, sau đó dùng `dotnet` trên PATH. Nếu máy có nhiều SDK, chọn SDK 10 để chạy project.
 
 Build:
@@ -44,13 +25,6 @@ Build:
 ```sh
 dotnet build
 ```
-
-Tài khoản demo mặc định:
-
-- Admin: `admin@giaypho.local` / `Admin@123`
-- Khách hàng: `customer1@giaypho.local` / `Customer@123`
-
-Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tên, role và password hash được lưu trong SQL Server; mật khẩu rõ không được lưu. Đây là mật khẩu mẫu; hãy thay đổi/xóa tài khoản demo trước khi triển khai công khai.
 
 ## Chức năng hiện có
 
@@ -70,7 +44,7 @@ Khách hàng cũng có thể tạo tài khoản qua trang Đăng ký. Email, tê
 - Tổng quan và danh sách sản phẩm; thêm, sửa, xóa sản phẩm, tải ảnh.
 - Tìm theo tên, lọc kết hợp thương hiệu/danh mục; **12 sản phẩm/trang**.
 - Chọn thương hiệu, loại giày, giới tính bằng dropdown; chọn nhiều size bằng checkbox Bootstrap.
-- Ảnh nằm một hàng riêng; giá gốc và giá bán nằm cùng hàng trên desktop.
+- Ảnh nằm một hàng riêng; giá gốc và giá giảm nằm cùng hàng trên desktop. Giá giảm có thể để trống hoặc nhập 0 nếu sản phẩm không giảm; khi lưu, giá bán được đặt bằng giá gốc.
 - Xóa có Bootstrap Modal xác nhận, hiển thị tên sản phẩm in đậm và ID. Thông báo thêm/sửa/xóa dùng Toast, tự ẩn sau 5 giây.
 - Kết quả lọc hiển thị “Tìm thấy X sản phẩm trong tổng số Y.”; **Đặt lại** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
 - Khi đăng nhập Admin, nút **Quản trị** xuất hiện trên storefront; sidebar admin có tab **Đơn hàng** và **Doanh thu**.
@@ -92,6 +66,8 @@ Size hiện là **danh sách size có bán**, chưa có tồn kho từng size. A
 
 Ứng dụng dùng **Entity Framework Core 10 với SQL Server provider** (`Microsoft.EntityFrameworkCore.SqlServer`). `GiayPhoDbContext` ánh xạ các entity vào database SQL Server được chọn trong connection string `ConnectionStrings:GiayPho`.
 
+Project đáp ứng yêu cầu Entity Framework bằng cách dùng **EF Core làm ORM**: các lớp entity trong `Data/Entities.cs` mô tả dữ liệu; `GiayPhoDbContext` cấu hình bảng, khóa, quan hệ, index và ràng buộc; các store thao tác với SQL Server thông qua `DbContext`/LINQ thay vì tự ghép câu SQL cho nghiệp vụ CRUD. `Program.cs` đăng ký EF Core SQL Server provider và khởi tạo schema/dữ liệu demo khi ứng dụng bắt đầu.
+
 | Dữ liệu | Nơi lưu |
 |---|---|
 | Sản phẩm | Bảng `dbo.Products` trong SQL Server |
@@ -101,17 +77,27 @@ Size hiện là **danh sách size có bán**, chưa có tồn kho từng size. A
 | Đường dẫn ảnh sản phẩm | Cột `dbo.Products.Image` |
 | Nội dung ảnh | File tĩnh trong [wwwroot/images](./wwwroot/images) |
 
+Tài khoản demo để đăng nhập:
+
+- **Admin:** `admin@giaypho.local` / `Admin@123`
+- **Khách hàng 1:** `customer1@giaypho.local` / `Customer@123`
+- **Khách hàng 2:** `customer2@giaypho.local` / `Customer@123`
+
+Trên database mới, ứng dụng tạo ba tài khoản này nếu email tương ứng chưa có trong `dbo.Accounts`; mật khẩu được hash trước khi lưu. Khởi động lại không đặt lại mật khẩu, ghi đè hoặc xóa account hiện hữu. Đây là tài khoản demo; hãy đổi mật khẩu trước khi triển khai công khai.
+
+Khách hàng cũng có thể đăng ký thêm tài khoản. Email, tên, role và password hash được lưu trong SQL Server; mật khẩu rõ không được lưu.
+
 ### Dữ liệu demo và khởi tạo
 
 Trên một database mới, ứng dụng tạo schema SQL Server từ model EF Core rồi khởi tạo dữ liệu mẫu:
 
 - **30 sản phẩm** và size tương ứng; mỗi sản phẩm có một tên file ảnh trong `Products.Image`.
 - **10 đơn demo** cùng chi tiết đơn, trải trên các trạng thái để minh họa quản trị và doanh thu.
-- **2 tài khoản demo** trong `Accounts`: 1 Admin và 1 khách hàng. Password được hash trước khi lưu.
+- **3 tài khoản demo** trong `Accounts`: 1 Admin và 2 khách hàng. Password được hash trước khi lưu.
 
-`[Seed.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Seed.sql)` chỉ thêm sản phẩm khi bảng `Products` trống và chỉ thêm đơn khi bảng `Orders` trống. Tài khoản demo chỉ được thêm nếu email chưa tồn tại. Ứng dụng có thể kiểm tra/chạy các bước khởi tạo khi start, nhưng **không xóa dữ liệu, không ghi đè sản phẩm/đơn đã có, và không nhân bản các dòng demo mỗi lần chạy**. Sau lần khởi tạo đầu tiên, thay đổi và đơn mới được lưu bền vững trong SQL Server. Không xóa database để “reset” nếu cần giữ dữ liệu.
+`[Seed.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Seed.sql)` chỉ thêm sản phẩm khi bảng `Products` trống và chỉ thêm đơn khi bảng `Orders` trống. Ba tài khoản demo chỉ được thêm nếu email tương ứng chưa tồn tại. Ứng dụng có thể kiểm tra/chạy các bước khởi tạo khi start, nhưng **không xóa dữ liệu, không ghi đè sản phẩm/đơn/account đã có, và không nhân bản các dòng demo mỗi lần chạy**. Sau lần khởi tạo đầu tiên, thay đổi và đơn mới được lưu bền vững trong SQL Server. Không xóa database để “reset” nếu cần giữ dữ liệu.
 
-SQL Server database đã được khởi tạo từ phiên bản trước có thể vẫn còn tài khoản demo cũ; phiên bản mới không tự xóa account đó để tránh làm mất dữ liệu. Trên database mới, hai account mặc định là Admin và khách hàng ở trên.
+Database SQL Server đã khởi tạo trước đó sẽ được bổ sung khách hàng thứ hai nếu email demo đó chưa có; các tài khoản hiện tại không bị xóa hoặc sửa mật khẩu. Trên database mới có ba tài khoản demo: Admin và hai khách hàng ở trên.
 
 Schema đầy đủ nằm ở `[Schema.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Schema.sql)` và được EF Core tạo tự động khi khởi động nếu database chưa có bảng. `[Verify.sql](https://github.com/linhdoboi-dot/GiayPho/blob/main/Database/Verify.sql)` dùng trong SSMS/Azure Data Studio để kiểm tra số account, sản phẩm, tham chiếu ảnh và đơn hàng.
 

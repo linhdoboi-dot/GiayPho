@@ -59,8 +59,10 @@ public sealed class ProductFormModel : IValidatableObject
             yield return new ValidationResult("Vui lòng chọn giới tính hợp lệ.", [nameof(Gender)]);
         if (Sizes.Length == 0 || Sizes.Any(size => size < 30 || size > 50))
             yield return new ValidationResult("Chọn ít nhất một size từ 30 đến 50.", [nameof(Sizes)]);
-        if (Price > OldPrice)
-            yield return new ValidationResult("Giá bán không được lớn hơn giá gốc.", [nameof(Price)]);
+        if (Price is < 0)
+            yield return new ValidationResult("Giá giảm không được nhỏ hơn 0.", [nameof(Price)]);
+        if (Price is > 0 && Price > OldPrice)
+            yield return new ValidationResult("Giá giảm không được lớn hơn giá gốc.", [nameof(Price)]);
     }
 
     [Required(ErrorMessage = "Vui lòng nhập mô tả.")]
@@ -69,8 +71,7 @@ public sealed class ProductFormModel : IValidatableObject
     [Range(1, int.MaxValue, ErrorMessage = "Giá cũ phải lớn hơn 0.")]
     public int OldPrice { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Giá bán phải lớn hơn 0.")]
-    public int Price { get; set; }
+    public int? Price { get; set; } = 0;
 
     public string Image { get; set; } = "";
 

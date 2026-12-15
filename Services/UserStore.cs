@@ -16,6 +16,7 @@ public sealed class UserStore(IDbContextFactory<GiayPhoDbContext> contextFactory
 
         EnsureDemoUser(db, "admin@giaypho.local", "Giày Phố Admin", "Admin@123", "Admin");
         EnsureDemoUser(db, "customer1@giaypho.local", "Khách hàng mẫu 1", "Customer@123", "User");
+        EnsureDemoUser(db, "customer2@giaypho.local", "Khách hàng mẫu 2", "Customer@123", "User");
         db.SaveChanges();
     }
 

@@ -44,7 +44,7 @@ public sealed class ProductStore(IDbContextFactory<GiayPhoDbContext> contextFact
         product.Category = model.Category.Trim();
         product.Description = model.Description.Trim();
         product.OldPrice = model.OldPrice;
-        product.Price = model.Price;
+        product.Price = GetStoredPrice(model);
         product.Image = image.Trim();
         product.Brand = model.Brand.Trim();
         product.Gender = model.Gender;
@@ -81,7 +81,7 @@ public sealed class ProductStore(IDbContextFactory<GiayPhoDbContext> contextFact
         Category = model.Category.Trim(),
         Description = model.Description.Trim(),
         OldPrice = model.OldPrice,
-        Price = model.Price,
+        Price = GetStoredPrice(model),
         Image = image.Trim(),
         Brand = model.Brand.Trim(),
         Gender = model.Gender,
@@ -89,4 +89,7 @@ public sealed class ProductStore(IDbContextFactory<GiayPhoDbContext> contextFact
             .Select(size => new ProductSizeEntity { Size = size })
             .ToList()
     };
+
+    private static int GetStoredPrice(ProductFormModel model) =>
+        model.Price is null or 0 ? model.OldPrice : model.Price.Value;
 }

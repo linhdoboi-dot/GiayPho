@@ -1,6 +1,12 @@
 const adminFeedbackToast = document.querySelector("#admin-feedback-toast");
 if (adminFeedbackToast) bootstrap.Toast.getOrCreateInstance(adminFeedbackToast).show();
 
+document.querySelectorAll("[data-clear-zero-on-focus]").forEach(input => {
+    input.addEventListener("focus", () => {
+        if (input.value === "0") input.value = "";
+    });
+});
+
 const catalogForm = document.querySelector("#catalog-form");
 const filterDrawer = document.querySelector("#filter-drawer");
 if (catalogForm && filterDrawer) {
