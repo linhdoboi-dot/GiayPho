@@ -149,16 +149,12 @@ main { flex: 1; }
 .order-items-section h2 { margin-bottom: 16px; font-size: 1.35rem; }
 .revenue-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 30px 0; }
 .revenue-summary .card-body { display: grid; gap: 10px; height: 100%; }
-.revenue-summary .card-body > span { color: var(--muted); }
+.revenue-summary .card-body > :is(h2, h3) { font-weight: 400; }
 .revenue-summary strong { font-size: clamp(1.35rem, 3vw, 2rem); overflow-wrap: anywhere; }
 .revenue-chart-card { overflow: hidden; }
 .revenue-chart-card h2 { font-size: 1.25rem; }
-.revenue-chart { display: grid; grid-template-columns: repeat(7,minmax(84px,1fr)); gap: 12px; min-width: 690px; padding-top: 18px; }
-.revenue-chart-day { display: grid; grid-template-rows: 36px 190px auto; align-items: end; gap: 8px; text-align: center; }
-.revenue-chart-day > strong { overflow: hidden; color: var(--muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
-.revenue-chart-day > span { font-size: .875rem; }
-.revenue-bar-track { display: flex; align-items: end; height: 190px; overflow: hidden; border-radius: 8px 8px 0 0; background: #f1f3ee; }
-.revenue-bar-fill { display: block; width: 100%; min-height: 3px; border-radius: 8px 8px 0 0; background: var(--lime); }
+.revenue-canvas { position: relative; min-width: 560px; height: 320px; }
+.revenue-canvas canvas:focus { outline: none; box-shadow: none; }
 .admin-form-page { max-width: 760px; }
 .admin-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .admin-form-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

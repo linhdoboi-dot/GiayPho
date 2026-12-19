@@ -57,6 +57,8 @@ dotnet build
 - Đơn hàng: chọn ngày, xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy.
 - UI đơn hàng dùng cùng heading, field/button 54px và bảng padding 20px với quản lý sản phẩm. Bộ lọc ngày dùng Bootstrap Grid; số lượng/tiền căn phải, trạng thái dùng Badge nền nhạt từ token Bootstrap. Phản hồi cập nhật trạng thái dùng Toast tự ẩn sau 5 giây.
 - Doanh thu: chọn ngày để xem tổng ngày/tháng/năm và biểu đồ doanh thu 7 ngày kết thúc ở ngày đó. Doanh thu tính các đơn **Đã thanh toán** và **Đã giao**; loại trừ Mới và Đã hủy.
+- Trang doanh thu có bộ lọc ngày cùng hàng với button; ba card tách tiêu đề, số tiền và kỳ thống kê. Tổng tháng/năm tính toàn bộ tháng/năm chứa ngày được chọn. Biểu đồ luôn có 7 mốc từ ngày chọn trừ 6 ngày đến ngày chọn, cuộn ngang khi màn hình hẹp. Ngày bằng 0 không vẽ cột màu; cả 7 ngày bằng 0 có thông báo và vẫn giữ đủ mốc ngày.
+- Biểu đồ cột dùng **Chart.js 4.6.3**, lưu cục bộ trong dự án, với tooltip khi hover/focus; bấm mở đơn hàng đúng ngày. Trên điện thoại, chạm lần đầu xem số liệu, chạm lần nữa mở đơn hàng. Dùng phím ← → chọn ngày, Enter mở đơn hàng. Ngày chọn dùng accent, ngày khác xanh nhạt; animation cột nhẹ và tắt khi người dùng bật giảm chuyển động.
 - Khi admin xem storefront: có Giỏ hàng ở ngoài cùng bên phải, ẩn Đăng xuất trên top nav; thao tác mua trong trang chi tiết bị vô hiệu hóa. Đăng xuất vẫn nằm trong sidebar quản trị.
 
 ## Bộ lọc và dữ liệu size

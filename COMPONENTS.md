@@ -12,6 +12,7 @@ Dùng **Bootstrap 5.3.3** làm nền tảng cho component. Khi cần đổi màu
 - [catalog.js](./wwwroot/js/catalog.js): tìm kiếm trang chính sau 400ms, bộ lọc nháp trong sidebar, đếm trước kết quả, chip đang áp dụng và đặt lại mặc định.
 - [admin-products.js](./wwwroot/js/admin-products.js): tìm kiếm admin sau 350ms, lọc ngay khi chọn dropdown; cập nhật bảng tại chỗ, URL, phân trang và Back/Forward.
 - [password-toggle.js](./wwwroot/js/password-toggle.js): hiện/ẩn mật khẩu trong Bootstrap Input Group, cập nhật nhãn truy cập và trạng thái nút.
+- [revenue-chart.js](./wwwroot/js/revenue-chart.js): Chart.js vẽ biểu đồ cột và tooltip; chuột/bàn phím mở đơn hàng, cảm ứng chạm một lần xem số liệu và lần nữa điều hướng; hủy instance và listener khi gallery thay dữ liệu. Thư viện [Chart.js 4.6.3](./wwwroot/lib/chartjs/chart.umd.js) và [giấy phép MIT](./wwwroot/lib/chartjs/LICENSE.md) lưu cục bộ.
 - [site.js](./wwwroot/js/site.js): giỏ hàng, Toast và xác nhận xóa; Bootstrap quản lý mở/đóng, backdrop, bàn phím và focus của overlay. Xác nhận xóa dùng sự kiện ủy quyền để hoạt động cả sau khi cập nhật bảng.
 - [Layout](./Views/Shared/_Layout.cshtml): nạp Bootstrap → theme → CSS bố cục; jQuery → Bootstrap Bundle → validation → JavaScript nghiệp vụ.
 
@@ -44,6 +45,9 @@ Dùng **Bootstrap 5.3.3** làm nền tảng cho component. Khi cần đổi màu
 | Icon sidebar | SVG Tabler outline trong `nav-link` | 20px, nét 1.8px, `currentColor`; dashboard, giày, biên nhận, biểu đồ, về cửa hàng, đăng xuất đều cùng bộ |
 | Thông tin khách hàng | `card card-body`, `dl`, Bootstrap Grid | Ba dòng nhãn–giá trị: Họ tên, Email, Thời gian đặt; nhãn xám, tên in đậm; màn hình nhỏ xếp dọc |
 | Trạng thái đơn hàng | `card`, `form-select`, `btn-primary`, `badge rounded-pill` | Heading “Trạng thái đơn hàng”, không có label lặp; select dùng `aria-labelledby`; nút “Lưu trạng thái”; badge chữ 14px, bốn màu từ token Bootstrap |
+| Doanh thu | `card`, Bootstrap Grid, `form-control`, `btn-primary`, `overflow-x-auto` | Ba tổng ngày/tháng/năm; biểu đồ cột dùng Chart.js trên canvas, 7 mốc gồm ngày chọn và 6 ngày trước; ngày 0 không có cột màu; trục tiền rút gọn, tooltip hiển thị số tiền đầy đủ |
+| Tương tác biểu đồ | Chart.js tooltip, viền focus riêng cho cột khi dùng bàn phím | Hover/chạm xem ngày + số tiền; phím ← →/Home/End chọn ngày, Enter mở đơn hàng; ngày chọn dùng accent; animation 400ms, tắt với `prefers-reduced-motion` |
+| Nền biểu đồ | Canvas trong suốt, đường lưới theo trục tiền | Ngày 0đ chỉ có mốc ngày, xem số tiền qua tooltip hoặc bảng; không có khối nền dễ nhầm với cột doanh thu |
 | Số lượng giỏ | `input-group input-group-sm`, `input-group-text`, `btn` | Mỗi ô 56 × 40px, cùng chiều rộng ô chọn size qua biến `--shoe-control-width`; JavaScript xử lý tăng/giảm số lượng |
 | Thông báo | `alert`, text trạng thái và Toast | Thông báo trống không nền/viền; không có đơn hàng thì ẩn bảng và chỉ ghi “Không có đơn hàng trong ngày dd/MM/yyyy.”; phản hồi cập nhật admin dùng Toast góc phải dưới, tự ẩn sau 5 giây |
 | Toast | `toast`, `toast-header`, `toast-body`, Toast JS | Layout và thông báo thêm giỏ |
