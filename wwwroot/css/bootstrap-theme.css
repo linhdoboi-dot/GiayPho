@@ -37,6 +37,13 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
     --bs-btn-disabled-opacity: .45;
 }
 .btn[hidden] { display: none !important; }
+.price-display .badge, .badge.order-status { --bs-badge-font-size: 14px; }
+.order-status { white-space: nowrap; }
+.order-status-new { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.order-status-shipped { background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }
+.order-status-paid { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.order-status-cancelled { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+[data-password-slash][hidden] { display: none; }
 .btn.size-option { width: var(--shoe-control-width); height: 40px; --bs-btn-padding-y: .375rem; --bs-btn-padding-x: 0; --bs-btn-font-weight: 400; }
 .btn-check:disabled + .size-option-unavailable {
     color: var(--muted);

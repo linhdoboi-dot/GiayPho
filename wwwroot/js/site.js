@@ -7,132 +7,6 @@ document.querySelectorAll("[data-clear-zero-on-focus]").forEach(input => {
     });
 });
 
-const catalogForm = document.querySelector("#catalog-form");
-const filterDrawer = document.querySelector("#filter-drawer");
-if (catalogForm && filterDrawer) {
-    const opener = document.querySelector("#open-filters");
-    const chips = document.querySelector("#filter-chips");
-    const selectedSection = document.querySelector("#selected-filters");
-    const preview = document.querySelector("#filter-preview");
-    const badge = document.querySelector("#filter-count");
-    const apply = document.querySelector("#apply-filters");
-    const minPrice = catalogForm.elements.namedItem("minPrice");
-    const maxPrice = catalogForm.elements.namedItem("maxPrice");
-    const formatPrice = value => `${new Intl.NumberFormat("vi-VN").format(Number(value))} đ`;
-    let snapshot;
-    let submitting = false;
-    let timer;
-    let request;
-    let revision = 0;
-    const filterInputs = () => [...catalogForm.elements].filter(element => element.tagName === "INPUT");
-
-    function chip(text, clear) {
-        const badge = document.createElement("span");
-        badge.className = "badge rounded-pill bg-light text-dark border d-inline-flex align-items-center gap-2";
-        const label = document.createElement("span");
-        label.textContent = text;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn-close";
-        button.setAttribute("aria-label", `Xóa ${text}`);
-        button.addEventListener("click", () => {
-            clear();
-            update();
-            // Removing a chip removes its focused button, so return focus to the section.
-            document.querySelector("#clear-filters").focus();
-        });
-        badge.append(label, button);
-        chips.append(badge);
-    }
-
-    function renderSelections() {
-        chips.replaceChildren();
-        const search = catalogForm.elements.namedItem("search");
-        if (search.value.trim()) chip(`Tìm: ${search.value.trim()}`, () => search.value = "");
-        filterDrawer.querySelectorAll('input[type="checkbox"]:checked').forEach(input => {
-            const prefix = { brands: "Hãng", types: "Loại", sizes: "Size" }[input.name];
-            chip(`${prefix}: ${input.value}`, () => input.checked = false);
-        });
-        const sort = filterDrawer.querySelector('input[name="sort"]:checked');
-        if (sort?.value) chip(filterDrawer.querySelector(`label[for="${sort.id}"]`).textContent.trim(), () => {
-            filterDrawer.querySelector('input[name="sort"][value=""]').checked = true;
-        });
-        const sale = filterDrawer.querySelector('input[name="onSale"][value="true"]');
-        if (sale.checked) chip("Đang giảm giá", () => {
-            filterDrawer.querySelector('input[name="onSale"][value="false"]').checked = true;
-        });
-        if (minPrice.value !== "" || maxPrice.value !== "") {
-            const text = minPrice.value !== "" && maxPrice.value !== ""
-                ? `${formatPrice(minPrice.value)} – ${formatPrice(maxPrice.value)}`
-                : minPrice.value !== "" ? `Từ ${formatPrice(minPrice.value)}` : `Đến ${formatPrice(maxPrice.value)}`;
-            chip(text, () => { minPrice.value = ""; maxPrice.value = ""; });
-        }
-        selectedSection.hidden = chips.children.length === 0;
-        badge.textContent = chips.children.length;
-        badge.hidden = chips.children.length === 0;
-        maxPrice.setCustomValidity(minPrice.value !== "" && maxPrice.value !== "" && Number(minPrice.value) > Number(maxPrice.value)
-            ? "Giá đến phải lớn hơn hoặc bằng giá từ." : "");
-    }
-
-    function update() {
-        renderSelections();
-        clearTimeout(timer);
-        request?.abort();
-        const currentRevision = ++revision;
-        const valid = minPrice.validity.valid && maxPrice.validity.valid;
-        apply.disabled = !valid;
-        if (!valid) { preview.textContent = "Vui lòng kiểm tra khoảng giá đã nhập."; return; }
-        preview.textContent = "Đang đếm sản phẩm…";
-        timer = setTimeout(async () => {
-            const url = new URL(catalogForm.action);
-            url.hash = "";
-            url.search = new URLSearchParams(new FormData(catalogForm)).toString();
-            request = new AbortController();
-            try {
-                const response = await fetch(url, { signal: request.signal });
-                if (!response.ok) throw new Error("Preview unavailable");
-                const html = new DOMParser().parseFromString(await response.text(), "text/html");
-                const total = html.querySelector("#catalog-result-count")?.dataset.total;
-                if (total === undefined) throw new Error("Count unavailable");
-                if (currentRevision === revision) preview.textContent = `Tìm thấy ${total} sản phẩm`;
-            } catch (error) {
-                if (error.name !== "AbortError" && currentRevision === revision)
-                    preview.textContent = "Nhấn Hiển thị sản phẩm để xem kết quả.";
-            }
-        }, 250);
-    }
-
-    filterDrawer.addEventListener("show.bs.offcanvas", () => {
-        snapshot = new FormData(catalogForm);
-        submitting = false;
-        update();
-    });
-    filterDrawer.addEventListener("hidden.bs.offcanvas", () => {
-        clearTimeout(timer);
-        request?.abort();
-        revision++;
-        if (!submitting && snapshot) {
-            filterInputs().forEach(input => {
-                if (input.type === "checkbox" || input.type === "radio") input.checked = snapshot.getAll(input.name).includes(input.value);
-                else input.value = snapshot.get(input.name) ?? "";
-            });
-            renderSelections();
-        }
-        opener.focus();
-    });
-    document.querySelector("#clear-filters").addEventListener("click", () => {
-        filterInputs().forEach(input => {
-            if (input.type === "checkbox") input.checked = false;
-            else if (input.type === "radio") input.checked = input.value === "" || input.value === "false";
-            else input.value = "";
-        });
-        update();
-    });
-    filterDrawer.addEventListener("input", update);
-    catalogForm.addEventListener("submit", () => submitting = true);
-    renderSelections();
-}
-
 const adminDeleteDialog = document.querySelector("#admin-delete-dialog");
 if (adminDeleteDialog) {
     const modal = bootstrap.Modal.getOrCreateInstance(adminDeleteDialog);
@@ -140,8 +14,9 @@ if (adminDeleteDialog) {
     let confirmedForm = null;
     let deleteOpener = null;
     const confirmButton = document.querySelector("#admin-delete-confirm");
-    document.querySelectorAll(".admin-delete-form").forEach(form => {
-        form.addEventListener("submit", event => {
+    document.addEventListener("submit", event => {
+            const form = event.target.closest(".admin-delete-form");
+            if (!form) return;
             if (confirmedForm === form) {
                 confirmedForm = null;
                 return;
@@ -157,7 +32,6 @@ if (adminDeleteDialog) {
             document.querySelector("#admin-delete-products").replaceChildren(item);
             confirmButton.disabled = false;
             modal.show();
-        });
     });
     adminDeleteDialog.addEventListener("shown.bs.modal", () => document.querySelector("#admin-delete-cancel").focus());
     adminDeleteDialog.addEventListener("hidden.bs.modal", () => {

@@ -12,7 +12,7 @@ main { flex: 1; }
 .account-name { max-width: 180px; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); }
 .admin-layout { display: grid; grid-template-columns: 240px minmax(0,1fr); min-height: 100dvh; }
-.admin-sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 28px; padding: 28px 18px; border-right: 1px solid var(--line); }
+.admin-sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 28px; padding: 12px; border-right: 1px solid var(--line); }
 .admin-sidebar-brand { display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--ink); text-decoration: none; }
 .admin-sidebar-brand .logo { font-size: 1.15rem; }
 .admin-sidebar-brand strong { font-size: .95rem; }
@@ -20,6 +20,7 @@ main { flex: 1; }
 .admin-sidebar-nav { gap: 5px; }
 .admin-sidebar .nav-link { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 .admin-sidebar .nav-link > span { width: 20px; text-align: center; }
+.admin-sidebar .nav-link > svg { width: 20px; height: 20px; flex-shrink: 0; }
 .admin-sidebar-bottom { margin-top: auto; border-top: 1px solid var(--line); padding-top: 18px; }
 .admin-sidebar-bottom form { margin: 0; }
 .admin-sidebar-bottom svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -43,6 +44,7 @@ main { flex: 1; }
 .catalog-field { flex: 1 1 220px; }
 .filter-drawer-trigger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-chips[hidden] { display: none; }
 .filter-drawer-footer { padding: 20px 24px max(20px, env(safe-area-inset-bottom)); }
 .drawer-options { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
 .drawer-options .form-check { display: flex; align-items: center; gap: 10px; padding: 0; }
@@ -124,7 +126,7 @@ main { flex: 1; }
 .admin-recent-item small { color: var(--muted); }
 .admin-quick-card { align-self: start; }
 .admin-quick-card p { color: #dfe3d9; }
-.admin-list-filters { display: grid; grid-template-columns: minmax(180px,1fr) repeat(2,minmax(140px,.7fr)) auto; gap: 14px; align-items: end; margin-bottom: 24px; }
+.admin-list-filters { display: grid; grid-template-columns: minmax(180px,1fr) repeat(2,minmax(140px,.7fr)); gap: 14px; align-items: end; margin-bottom: 24px; }
 .admin-date-filter { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
 .admin-date-filter .admin-form-field { width: min(320px, 100%); }
 .admin-list-filter-actions { display: flex; align-items: center; gap: 14px; }
@@ -139,11 +141,6 @@ main { flex: 1; }
 .admin-actions form { margin: 0; }
 .order-table small { display: block; color: var(--muted); }
 .order-customer { display: block; }
-.order-status { white-space: nowrap; }
-.order-status-new { background: #fff3cd; color: #664d03; }
-.order-status-shipped { background: #cff4fc; color: #055160; }
-.order-status-paid { background: #d1e7dd; color: #0f5132; }
-.order-status-cancelled { background: #f8d7da; color: #842029; }
 .order-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .order-detail-grid .card-body { display: flex; align-items: start; gap: 8px; }
 .order-status-form { display: grid; width: 100%; gap: 8px; }
@@ -173,7 +170,7 @@ main { flex: 1; }
 @media (max-width: 1100px) { .admin-list-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 800px) {
     .admin-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    .admin-sidebar { position: static; height: auto; flex-direction: row; align-items: center; gap: 12px; overflow-x: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .admin-sidebar { position: static; height: auto; flex-direction: row; align-items: center; gap: 12px; overflow-x: auto; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
     .admin-sidebar-nav, .admin-sidebar-bottom { flex-direction: row !important; flex-wrap: nowrap; margin: 0; padding: 0; border: 0; }
     .admin-sidebar .nav-link { white-space: nowrap; }
     .shell, .admin-layout-content > .admin-page { width: calc(100% - 32px); }

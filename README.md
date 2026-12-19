@@ -2,6 +2,8 @@
 
 Website bán giày dùng ASP.NET Core MVC (.NET 10), Bootstrap 5.3.3, Entity Framework Core 10 và Microsoft SQL Server. Sản phẩm, tài khoản, đơn hàng và chi tiết đơn được lưu trong SQL Server; ảnh là file tĩnh cục bộ có đường dẫn trong bảng sản phẩm.
 
+Field mật khẩu đăng nhập, đăng ký và xác nhận mật khẩu mặc định che ký tự; nút con mắt cho phép hiện/ẩn bằng chuột hoặc bàn phím. Component dùng Bootstrap Input Group và button Secondary. Admin xem storefront quay lại qua liên kết “Về quản trị” trong thanh chế độ xem.
+
 ## Chạy ứng dụng
 
 Cần **.NET SDK 10** và một SQL Server có thể truy cập từ máy chạy ứng dụng. Trên macOS, dùng SQL Server/Azure SQL trên máy chủ hoặc dịch vụ tương thích; SQL Server không chạy native trên macOS. Không commit connection string hay mật khẩu.
@@ -33,6 +35,8 @@ dotnet build
 - Đăng ký, đăng nhập, đăng xuất bằng cookie authentication.
 - Xem danh sách và chi tiết sản phẩm; **12 sản phẩm/trang**.
 - Tìm theo tên; lọc theo thương hiệu, loại giày, size, khoảng giá và sản phẩm đang giảm giá.
+- Trang chính tự tìm sau khi ngừng gõ 400ms, cập nhật danh sách tại chỗ và giữ focus ô tìm kiếm. Trong sidebar, chọn điều kiện rồi bấm **Xem N sản phẩm** để áp dụng; đóng sidebar sẽ bỏ các thay đổi chưa áp dụng. Xóa chip điều kiện bên ngoài sidebar cập nhật kết quả ngay. URL giữ điều kiện để chia sẻ và dùng Back/Forward.
+- **Đặt lại mặc định** nằm cạnh dòng kết quả trang chính, xóa tìm kiếm và các bộ lọc, trả sắp xếp về mặc định và danh sách về trang 1 ngay tại chỗ.
 - Sắp xếp giá tăng hoặc giảm; phân trang giữ các điều kiện đang dùng.
 - Chọn size, thêm giỏ, tăng/giảm số lượng, xóa từng sản phẩm hoặc xóa giỏ. Giảm từ số lượng 1 chuyển thành thao tác xóa.
 - Giỏ hàng lưu trong `sessionStorage` của trình duyệt. Khách chưa đăng nhập được chuyển tới đăng nhập khi thanh toán.
@@ -42,19 +46,22 @@ dotnet build
 ### Quản trị
 
 - Tổng quan và danh sách sản phẩm; thêm, sửa, xóa sản phẩm, tải ảnh.
+- Sidebar dùng cùng bộ [Tabler Icons](https://tabler.io/icons), dạng outline: `layout-dashboard` cho Tổng quan, `shoe` cho Sản phẩm, `receipt` cho Đơn hàng, `chart-line` cho Doanh thu, `arrow-up-right` cho Về cửa hàng và `logout` cho Đăng xuất. Cùng kích thước 20px, nét 1.8px, màu kế thừa từ Nav (mặc định xám, hover/active tối).
 - Tìm theo tên, lọc kết hợp thương hiệu/danh mục; **12 sản phẩm/trang**.
+- Trang quản lý sản phẩm tự tìm sau 350ms ngừng gõ, lọc ngay khi chọn thương hiệu/danh mục, không cần nút Áp dụng. Bảng và số kết quả cập nhật tại chỗ, giữ focus ô tìm kiếm; đổi điều kiện hoặc Đặt lại mặc định quay về trang 1. URL và Back/Forward giữ điều kiện đang dùng.
 - Chọn thương hiệu, loại giày, giới tính bằng dropdown; chọn nhiều size bằng checkbox Bootstrap.
 - Ảnh nằm một hàng riêng; giá gốc và giá giảm nằm cùng hàng trên desktop. Giá giảm có thể để trống hoặc nhập 0 nếu sản phẩm không giảm; khi lưu, giá bán được đặt bằng giá gốc.
 - Xóa có Bootstrap Modal xác nhận, hiển thị tên sản phẩm in đậm và ID. Thông báo thêm/sửa/xóa dùng Toast, tự ẩn sau 5 giây.
-- Kết quả lọc hiển thị “Tìm thấy X sản phẩm trong tổng số Y.”; **Đặt lại** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
-- Khi đăng nhập Admin, nút **Quản trị** xuất hiện trên storefront; sidebar admin có tab **Đơn hàng** và **Doanh thu**.
+- Kết quả lọc hiển thị “Tìm thấy X sản phẩm.”; **Đặt lại mặc định** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
+- Khi đăng nhập Admin, dùng liên kết **Về quản trị** trong thanh chế độ xem để quay lại; sidebar admin có tab **Đơn hàng** và **Doanh thu**.
 - Đơn hàng: chọn ngày, xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy.
+- UI đơn hàng dùng cùng heading, field/button 54px và bảng padding 20px với quản lý sản phẩm. Bộ lọc ngày dùng Bootstrap Grid; số lượng/tiền căn phải, trạng thái dùng Badge nền nhạt từ token Bootstrap. Phản hồi cập nhật trạng thái dùng Toast tự ẩn sau 5 giây.
 - Doanh thu: chọn ngày để xem tổng ngày/tháng/năm và biểu đồ doanh thu 7 ngày kết thúc ở ngày đó. Doanh thu tính các đơn **Đã thanh toán** và **Đã giao**; loại trừ Mới và Đã hủy.
 - Khi admin xem storefront: có Giỏ hàng ở ngoài cùng bên phải, ẩn Đăng xuất trên top nav; thao tác mua trong trang chi tiết bị vô hiệu hóa. Đăng xuất vẫn nằm trong sidebar quản trị.
 
 ## Bộ lọc và dữ liệu size
 
-“Lọc & Sắp xếp” mở Bootstrap Offcanvas bên phải. Accordion chứa các nhóm lọc; lựa chọn hiện thành chip có thể xóa riêng. “Xóa tất cả” xóa lựa chọn trong bảng; “Hiển thị sản phẩm” gửi bộ lọc tới server. Đóng bằng X, Esc hoặc nền che khôi phục các lựa chọn trước khi mở.
+“Lọc & Sắp xếp” mở Bootstrap Offcanvas bên phải. Accordion chứa các nhóm lọc; lựa chọn hiện thành chip có thể xóa riêng. “Xóa tất cả” xóa lựa chọn trong bảng; “Xem N sản phẩm” áp dụng bộ lọc và cập nhật danh sách tại chỗ. Đóng bằng X, Esc hoặc nền che khôi phục các lựa chọn trước khi mở.
 
 Thương hiệu, loại giày và size cho chọn nhiều. Trong cùng một nhóm, sản phẩm chỉ cần khớp một lựa chọn; giữa các nhóm, sản phẩm phải khớp tất cả điều kiện. Giới tính lưu trong quản trị, chưa dùng làm bộ lọc storefront.
 

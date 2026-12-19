@@ -3,7 +3,6 @@
 @{
     var culture = CultureInfo.GetCultureInfo("vi-VN");
     var filters = Model.Filters;
-    var canReset = filters.IsActive || Model.Page > 1 || !ViewData.ModelState.IsValid;
     string PageUrl(int page)
     {
         var values = new List<KeyValuePair<string, string?>>();
@@ -30,18 +29,10 @@
 <section id="san-pham" class="shell catalog" aria-labelledby="catalog-title">
     <div class="catalog-heading">
         <h2 id="catalog-title">Khám phá sản phẩm</h2>
-        <span id="catalog-result-count" data-total="@Model.Total">@Model.Total sản phẩm</span>
+        <span id="catalog-result-count" data-total="@Model.Total" hidden>@Model.Total sản phẩm</span>
     </div>
     @await Html.PartialAsync("_CatalogFilters", Model)
-    @if (Model.Total == 0)
-    {
-        <p class="alert alert-light border-0 bg-transparent">Không tìm thấy giày phù hợp.
-            @if (canReset)
-            {
-                <a asp-controller="Home" asp-action="Index" asp-fragment="san-pham">Xem tất cả sản phẩm</a>
-            }
-        </p>
-    }
+    <div id="catalog-results">
     <div class="products">
         @foreach (var shoe in Model.Shoes)
         {
@@ -62,11 +53,12 @@
     </div>
     @if (Model.PageCount > 1)
     {
-        <nav class="mt-4" aria-label="Trang sản phẩm"><ul class="pagination flex-wrap">
+        <nav class="mt-4" aria-label="Trang sản phẩm"><ul class="pagination flex-wrap justify-content-end">
             @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
             {
                 <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(pageNumber)" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a></li>
             }
         </ul></nav>
     }
+    </div>
 </section>

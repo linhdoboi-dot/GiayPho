@@ -15,10 +15,16 @@
             <input asp-for="Email" class="form-control" autocomplete="email" />
             <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
             <label class="form-label" asp-for="Password">Mật khẩu</label>
-            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <div class="input-group flex-nowrap">
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <partial name="_PasswordToggle" model='@("Password")' />
+            </div>
             <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
             <label class="form-label" asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
-            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <div class="input-group flex-nowrap">
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <partial name="_PasswordToggle" model='@("ConfirmPassword")' />
+            </div>
             <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
             <button class="btn btn-primary auth-submit" type="submit">Tạo tài khoản</button>
         </form>

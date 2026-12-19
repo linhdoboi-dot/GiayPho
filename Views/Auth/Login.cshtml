@@ -13,7 +13,10 @@
             <input asp-for="Email" class="form-control" autocomplete="email" autofocus />
             <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
             <label class="form-label" asp-for="Password">Mật khẩu</label>
-            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <div class="input-group flex-nowrap">
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <partial name="_PasswordToggle" model='@("Password")' />
+            </div>
             <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
             <div class="form-check mt-2"><input asp-for="RememberMe" class="form-check-input" /><label class="form-check-label" asp-for="RememberMe">Ghi nhớ đăng nhập</label></div>
             <button class="btn btn-primary auth-submit" type="submit">Đăng nhập</button>

@@ -12,7 +12,7 @@
             <label class="visually-hidden" for="search">Tìm sản phẩm</label>
             <input id="search" class="form-control" name="search" type="search" placeholder="Tìm theo tên giày…" value="@filters.Search" />
         </div>
-        <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+        <noscript><button class="btn btn-primary" type="submit">Tìm kiếm</button></noscript>
         <button id="open-filters" class="btn btn-outline-secondary filter-drawer-trigger d-inline-flex align-items-center gap-2" type="button"
                 data-bs-toggle="offcanvas" data-bs-target="#filter-drawer" aria-controls="filter-drawer">
             Lọc &amp; Sắp xếp
@@ -22,6 +22,11 @@
     </div>
     <div asp-validation-summary="All" class="text-danger small validation-summary" role="alert"></div>
 </form>
+<div id="applied-filter-chips" class="filter-chips mb-3" aria-label="Bộ lọc đang áp dụng" hidden></div>
+<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+    <p id="catalog-status" class="fs-6 text-body-secondary mb-0" role="status" aria-live="polite">@(Model.Total == 0 ? "Không tìm thấy giày phù hợp." : filters.IsActive ? $"Tìm thấy {Model.Total} sản phẩm." : "")</p>
+    <a id="reset-catalog" class="btn btn-link" asp-controller="Home" asp-action="Index" asp-fragment="san-pham" hidden="@(!filters.IsActive && Model.Page <= 1)">@(Model.Total == 0 ? "Xem tất cả sản phẩm" : "Đặt lại mặc định")</a>
+</div>
 @* Outside the sticky form so Bootstrap can render its backdrop without a nested stacking context.
    The HTML form attribute keeps these controls in the same GET submission. *@
 <div id="filter-drawer" class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="filter-drawer-title">
@@ -106,6 +111,6 @@
     </div>
     <div class="filter-drawer-footer border-top bg-white">
         <p id="filter-preview" class="small" role="status" aria-live="polite">Tìm thấy @Model.Total sản phẩm</p>
-        <button id="apply-filters" class="btn btn-primary w-100 d-flex justify-content-between align-items-center" type="submit" form="catalog-form">Hiển thị sản phẩm <span aria-hidden="true">→</span></button>
+        <button id="apply-filters" class="btn btn-primary w-100" type="submit" form="catalog-form">Xem @Model.Total sản phẩm</button>
     </div>
 </div>

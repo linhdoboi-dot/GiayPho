@@ -24,10 +24,6 @@
                 {
                     <span class="account-name">@User.Identity.Name</span>
                 }
-                @if (User.IsInRole("Admin"))
-                {
-                    <a class="btn btn-primary" asp-controller="Admin" asp-action="Dashboard">Quản trị</a>
-                }
                 @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
                 {
                     <form asp-controller="Auth" asp-action="Logout" method="post">
@@ -50,14 +46,14 @@
                 <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
                     <a class="admin-sidebar-brand" asp-controller="Admin" asp-action="Dashboard"><span class="logo">GIÀY<span>PHỐ</span><i></i></span><span class="admin-divider">|</span><strong>Admin</strong></a>
                     <nav class="nav nav-pills flex-column admin-sidebar-nav">
-                        <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Dashboard"><span>⌂</span>Tổng quan</a>
-                        <a class="nav-link @(new[] {"Index", "Create", "Edit" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Index"><span>▦</span>Sản phẩm</a>
-                        <a class="nav-link @(new[] {"Orders", "Order" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Orders"><span>▤</span>Đơn hàng</a>
-                        <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Revenue", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Revenue"><span>▥</span>Doanh thu</a>
+                        <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Dashboard"><svg class="icon icon-tabler icon-tabler-layout-dashboard" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> </svg>Tổng quan</a>
+                        <a class="nav-link @(new[] {"Index", "Create", "Edit" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Index"><svg class="icon icon-tabler icon-tabler-shoe" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1" /> <path d="M14 13l1 -2" /> <path d="M8 18v-1a4 4 0 0 0 -4 -4h-1" /> <path d="M10 12l1.5 -3" /> </svg>Sản phẩm</a>
+                        <a class="nav-link @(new[] {"Orders", "Order" }.Contains(ViewContext.RouteData.Values["action"]?.ToString(), StringComparer.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Orders"><svg class="icon icon-tabler icon-tabler-receipt" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" /> </svg>Đơn hàng</a>
+                        <a class="nav-link @(string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Revenue", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-controller="Admin" asp-action="Revenue"><svg class="icon icon-tabler icon-tabler-chart-line" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /> </svg>Doanh thu</a>
                     </nav>
                     <div class="nav nav-pills flex-column admin-sidebar-bottom">
-                        <a class="nav-link" asp-controller="Home" asp-action="Index"><span>↗</span>Về cửa hàng</a>
-                        <form asp-controller="Auth" asp-action="Logout" method="post"><button class="nav-link w-100" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9" /></svg>Đăng xuất</button></form>
+                        <a class="nav-link" asp-controller="Home" asp-action="Index"><svg class="icon icon-tabler icon-tabler-arrow-up-right" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M17 7l-10 10" /> <path d="M8 7l9 0l0 9" /> </svg>Về cửa hàng</a>
+                        <form asp-controller="Auth" asp-action="Logout" method="post"><button class="nav-link w-100" type="submit"><svg class="icon icon-tabler icon-tabler-logout" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /> </svg>Đăng xuất</button></form>
                     </div>
                 </aside>
                 <div class="admin-layout-content">@RenderBody()</div>
@@ -98,6 +94,9 @@
     <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/password-toggle.js" asp-append-version="true"></script>
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+    <script src="~/js/admin-products.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>
