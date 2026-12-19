@@ -3,13 +3,13 @@
     ViewData["Title"] = "Sửa sản phẩm";
 }
 <section class="shell admin-page admin-form-page" aria-labelledby="admin-form-title">
-    <a class="btn btn-link px-0 back-link" asp-action="Index">← Danh sách sản phẩm</a>
+    <a class="btn btn-link px-0 back-link" asp-action="Products">← Danh sách sản phẩm</a>
     <h1 id="admin-form-title">Sửa sản phẩm</h1>
     <form asp-action="Edit" method="post" enctype="multipart/form-data" class="card card-body admin-form">
         <input asp-for="Id" type="hidden" />
         <partial name="_ProductForm" model="Model" />
         <div class="admin-form-actions">
-            <a class="btn btn-link" asp-action="Index">Hủy</a>
+            <a class="btn btn-link" asp-action="Products">Hủy</a>
             <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
         </div>
     </form>

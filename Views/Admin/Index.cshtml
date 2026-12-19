@@ -28,7 +28,7 @@
         </div>
     }
 
-    <form id="admin-list-filters" class="admin-list-filters" asp-action="Index" method="get" role="search">
+    <form id="admin-list-filters" class="admin-list-filters" asp-action="Products" method="get" role="search">
         <div class="admin-form-field">
             <label class="visually-hidden" for="admin-search">Tìm sản phẩm</label>
             <input id="admin-search" name="search" class="form-control form-control-sm" type="search" value="@Model.Search" placeholder="Tìm theo tên sản phẩm…" />
@@ -57,7 +57,7 @@
     </form>
     <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
         <p id="admin-result-summary" class="text-body-secondary mb-0">@(Model.HasFilters ? $"Tìm thấy {Model.Total} sản phẩm." : $"{Model.CatalogTotal} sản phẩm.")</p>
-        <a id="admin-reset-filters" class="btn btn-link" asp-action="Index" hidden="@(!Model.HasFilters)">Đặt lại mặc định</a>
+        <a id="admin-reset-filters" class="btn btn-link" asp-action="Products" hidden="@(!Model.HasFilters)">Đặt lại mặc định</a>
     </div>
     <p id="admin-filter-status" class="small text-body-secondary" role="status" aria-live="polite"></p>
     <div id="admin-list-results">
@@ -69,7 +69,7 @@
             <tbody>
             @if (Model.Products.Count == 0)
             {
-                <tr><td class="admin-empty-row" colspan="5">Không tìm thấy sản phẩm phù hợp. <a asp-action="Index">Xem tất cả sản phẩm</a></td></tr>
+                <tr><td class="admin-empty-row" colspan="5">Không tìm thấy sản phẩm phù hợp. <a asp-action="Products">Xem tất cả sản phẩm</a></td></tr>
             }
             @foreach (var shoe in Model.Products)
             {
@@ -102,7 +102,7 @@
         <nav class="mt-4" aria-label="Phân trang sản phẩm"><ul class="pagination flex-wrap justify-content-end">
             @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
             {
-                <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" asp-action="Products" asp-route-page="@pageNumber"
                    asp-route-search="@Model.Search" asp-route-brand="@Model.Brand" asp-route-category="@Model.Category"
                    aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a></li>
             }

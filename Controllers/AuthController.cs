@@ -29,7 +29,7 @@ public sealed class AuthController(UserStore userStore) : Controller
         await SignIn(user, model.RememberMe);
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return Redirect(model.ReturnUrl);
-        return RedirectToAction(user.Role == "Admin" ? "Index" : "Index", user.Role == "Admin" ? "Admin" : "Home");
+        return RedirectToAction(user.Role == "Admin" ? "Revenue" : "Index", user.Role == "Admin" ? "Admin" : "Home");
     }
 
     [HttpGet]

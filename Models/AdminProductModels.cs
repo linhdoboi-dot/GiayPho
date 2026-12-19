@@ -18,13 +18,6 @@ public sealed class AdminProductListViewModel
     public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || !string.IsNullOrEmpty(Brand) || !string.IsNullOrEmpty(Category);
 }
 
-public sealed class AdminDashboardViewModel
-{
-    public int ProductCount { get; init; }
-    public int CategoryCount { get; init; }
-    public IReadOnlyList<Shoe> FeaturedProducts { get; init; } = Array.Empty<Shoe>();
-}
-
 public sealed class ProductFormModel : IValidatableObject
 {
     public int Id { get; set; }

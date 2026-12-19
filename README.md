@@ -45,15 +45,16 @@ dotnet build
 
 ### Quản trị
 
-- Tổng quan và danh sách sản phẩm; thêm, sửa, xóa sản phẩm, tải ảnh.
-- Sidebar dùng cùng bộ [Tabler Icons](https://tabler.io/icons), dạng outline: `layout-dashboard` cho Tổng quan, `shoe` cho Sản phẩm, `receipt` cho Đơn hàng, `chart-line` cho Doanh thu, `arrow-up-right` cho Về cửa hàng và `logout` cho Đăng xuất. Cùng kích thước 20px, nét 1.8px, màu kế thừa từ Nav (mặc định xám, hover/active tối).
+- Sau khi Admin đăng nhập hoặc mở `/Admin`, màn hình mặc định là **Doanh thu**. Không còn trang Tổng quan riêng.
+- Sidebar có các tab theo thứ tự **Doanh thu**, **Sản phẩm**, **Đơn hàng**; các thao tác **Về cửa hàng** và **Đăng xuất** ở cuối sidebar.
+- Sidebar dùng cùng bộ [Tabler Icons](https://tabler.io/icons), dạng outline: `chart-line` cho Doanh thu, `shoe` cho Sản phẩm, `receipt` cho Đơn hàng, `arrow-up-right` cho Về cửa hàng và `logout` cho Đăng xuất. Cùng kích thước 20px, nét 1.8px, màu kế thừa từ Nav (mặc định xám, hover/active tối).
 - Tìm theo tên, lọc kết hợp thương hiệu/danh mục; **12 sản phẩm/trang**.
 - Trang quản lý sản phẩm tự tìm sau 350ms ngừng gõ, lọc ngay khi chọn thương hiệu/danh mục, không cần nút Áp dụng. Bảng và số kết quả cập nhật tại chỗ, giữ focus ô tìm kiếm; đổi điều kiện hoặc Đặt lại mặc định quay về trang 1. URL và Back/Forward giữ điều kiện đang dùng.
 - Chọn thương hiệu, loại giày, giới tính bằng dropdown; chọn nhiều size bằng checkbox Bootstrap.
 - Ảnh nằm một hàng riêng; giá gốc và giá giảm nằm cùng hàng trên desktop. Giá giảm có thể để trống hoặc nhập 0 nếu sản phẩm không giảm; khi lưu, giá bán được đặt bằng giá gốc.
 - Xóa có Bootstrap Modal xác nhận, hiển thị tên sản phẩm in đậm và ID. Thông báo thêm/sửa/xóa dùng Toast, tự ẩn sau 5 giây.
 - Kết quả lọc hiển thị “Tìm thấy X sản phẩm.”; **Đặt lại mặc định** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
-- Khi đăng nhập Admin, dùng liên kết **Về quản trị** trong thanh chế độ xem để quay lại; sidebar admin có tab **Đơn hàng** và **Doanh thu**.
+- Khi Admin xem storefront, liên kết **Về quản trị** trong thanh chế độ xem mở trang Doanh thu mặc định.
 - Đơn hàng: chọn ngày, xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy.
 - UI đơn hàng dùng cùng heading, field/button 54px và bảng padding 20px với quản lý sản phẩm. Bộ lọc ngày dùng Bootstrap Grid; số lượng/tiền căn phải, trạng thái dùng Badge nền nhạt từ token Bootstrap. Phản hồi cập nhật trạng thái dùng Toast tự ẩn sau 5 giây.
 - Doanh thu: chọn ngày để xem tổng ngày/tháng/năm và biểu đồ doanh thu 7 ngày kết thúc ở ngày đó. Doanh thu tính các đơn **Đã thanh toán** và **Đã giao**; loại trừ Mới và Đã hủy.

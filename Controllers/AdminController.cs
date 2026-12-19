@@ -9,19 +9,13 @@ namespace GiayPho.Controllers;
 public sealed class AdminController(ProductStore productStore, OrderStore orderStore, IWebHostEnvironment environment) : Controller
 {
     [HttpGet]
-    public IActionResult Dashboard()
-    {
-        var products = productStore.All;
-        return View(new AdminDashboardViewModel
-        {
-            ProductCount = products.Count,
-            CategoryCount = products.Select(product => product.Category).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
-            FeaturedProducts = products.Take(3).ToArray()
-        });
-    }
+    public IActionResult Dashboard() => RedirectToAction(nameof(Revenue));
 
     [HttpGet]
-    public IActionResult Index(int page = 1, string? search = null, string? brand = null, string? category = null)
+    public IActionResult Index() => RedirectToAction(nameof(Revenue));
+
+    [HttpGet]
+    public IActionResult Products(int page = 1, string? search = null, string? brand = null, string? category = null)
     {
         const int pageSize = 12;
         var catalog = productStore.All;
@@ -35,7 +29,7 @@ public sealed class AdminController(ProductStore productStore, OrderStore orderS
         var pageCount = Math.Max(1, (total + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pageCount);
         var products = query.Skip((page - 1) * pageSize).Take(pageSize).ToArray();
-        return View(new AdminProductListViewModel
+        return View("Index", new AdminProductListViewModel
         {
             Products = products, Page = page, PageCount = pageCount, Total = total, CatalogTotal = catalog.Count,
             Search = search, Brand = brand, Category = category,
@@ -56,7 +50,7 @@ public sealed class AdminController(ProductStore productStore, OrderStore orderS
         var image = await SaveImageAsync(model.ImageFile!);
         productStore.Add(model, image);
         TempData["AdminMessage"] = "Đã thêm sản phẩm.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Products));
     }
 
     [HttpGet]
@@ -79,7 +73,7 @@ public sealed class AdminController(ProductStore productStore, OrderStore orderS
         if (!productStore.Update(model, image.Trim()))
             return NotFound();
         TempData["AdminMessage"] = "Đã cập nhật sản phẩm.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Products));
     }
 
     [HttpPost]
@@ -88,14 +82,17 @@ public sealed class AdminController(ProductStore productStore, OrderStore orderS
     {
         productStore.Delete(id);
         TempData["AdminMessage"] = "Đã xóa sản phẩm.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Products));
     }
 
     [HttpGet]
-    public IActionResult Orders(DateOnly? date)
+    public IActionResult Orders(DateOnly? date, string? status, string? orderNumber, string? customerName)
     {
-        var selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today);
-        return View(new AdminOrdersViewModel(selectedDate, orderStore.GetOrders(selectedDate)));
+        status = OrderStatuses.All.Contains(status, StringComparer.Ordinal) ? status : null;
+        orderNumber = string.IsNullOrWhiteSpace(orderNumber) ? null : orderNumber.Trim();
+        customerName = string.IsNullOrWhiteSpace(customerName) ? null : customerName.Trim();
+        return View(new AdminOrdersViewModel(date, status, orderNumber, customerName,
+            orderStore.GetOrders(date, status, orderNumber, customerName)));
     }
 
     [HttpGet]

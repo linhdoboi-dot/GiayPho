@@ -35,14 +35,26 @@ public sealed class OrderStore(IDbContextFactory<GiayPhoDbContext> contextFactor
         return order.Id;
     }
 
-    public IReadOnlyList<OrderSummary> GetOrders(DateOnly date)
+    public IReadOnlyList<OrderSummary> GetOrders(
+        DateOnly? date, string? status, string? orderNumber, string? customerName)
     {
-        var start = date.ToDateTime(TimeOnly.MinValue);
-        var end = start.AddDays(1);
         using var db = contextFactory.CreateDbContext();
-        return db.Orders.AsNoTracking().Include(order => order.Items)
-            .Where(order => order.CreatedAt >= start && order.CreatedAt < end)
-            .OrderByDescending(order => order.CreatedAt).ThenByDescending(order => order.Id)
+        var query = db.Orders.AsNoTracking().Include(order => order.Items).AsQueryable();
+
+        if (date.HasValue)
+        {
+            var start = date.Value.ToDateTime(TimeOnly.MinValue);
+            var end = start.AddDays(1);
+            query = query.Where(order => order.CreatedAt >= start && order.CreatedAt < end);
+        }
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(order => order.Status == status);
+        if (!string.IsNullOrWhiteSpace(orderNumber))
+            query = query.Where(order => order.OrderNumber.Contains(orderNumber));
+        if (!string.IsNullOrWhiteSpace(customerName))
+            query = query.Where(order => order.CustomerName.Contains(customerName));
+
+        return query.OrderByDescending(order => order.CreatedAt).ThenByDescending(order => order.Id)
             .AsEnumerable().Select(ToSummary).ToArray();
     }
 

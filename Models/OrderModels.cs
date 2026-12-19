@@ -16,7 +16,9 @@ public sealed record OrderItem(
 
 public sealed record OrderDetailsViewModel(OrderSummary Order, IReadOnlyList<OrderItem> Items);
 
-public sealed record AdminOrdersViewModel(DateOnly SelectedDate, IReadOnlyList<OrderSummary> Orders);
+public sealed record AdminOrdersViewModel(
+    DateOnly? SelectedDate, string? Status, string? OrderNumber, string? CustomerName,
+    IReadOnlyList<OrderSummary> Orders);
 
 public sealed record DailyRevenue(DateOnly Date, long Amount);
 
