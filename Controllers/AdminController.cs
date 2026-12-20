@@ -86,13 +86,12 @@ public sealed class AdminController(ProductStore productStore, OrderStore orderS
     }
 
     [HttpGet]
-    public IActionResult Orders(DateOnly? date, string? status, string? orderNumber, string? customerName)
+    public IActionResult Orders(DateOnly? date, string? status, string? orderNumber, string? customerName, int page = 1)
     {
         status = OrderStatuses.All.Contains(status, StringComparer.Ordinal) ? status : null;
         orderNumber = string.IsNullOrWhiteSpace(orderNumber) ? null : orderNumber.Trim();
         customerName = string.IsNullOrWhiteSpace(customerName) ? null : customerName.Trim();
-        return View(new AdminOrdersViewModel(date, status, orderNumber, customerName,
-            orderStore.GetOrders(date, status, orderNumber, customerName)));
+        return View(orderStore.GetOrders(date, status, orderNumber, customerName, page));
     }
 
     [HttpGet]

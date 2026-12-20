@@ -23,7 +23,7 @@
     <div asp-validation-summary="All" class="text-danger small validation-summary" role="alert"></div>
 </form>
 <div id="applied-filter-chips" class="filter-chips mb-3" aria-label="Bộ lọc đang áp dụng" hidden></div>
-<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+<div class="text-action-row mb-3">
     <p id="catalog-status" class="fs-6 text-body-secondary mb-0" role="status" aria-live="polite">@(Model.Total == 0 ? "Không tìm thấy giày phù hợp." : filters.IsActive ? $"Tìm thấy {Model.Total} sản phẩm." : "")</p>
     <a id="reset-catalog" class="btn btn-link" asp-controller="Home" asp-action="Index" asp-fragment="san-pham" hidden="@(!filters.IsActive && Model.Page <= 1)">@(Model.Total == 0 ? "Xem tất cả sản phẩm" : "Đặt lại mặc định")</a>
 </div>

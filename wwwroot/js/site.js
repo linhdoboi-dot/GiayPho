@@ -1,6 +1,15 @@
 const adminFeedbackToast = document.querySelector("#admin-feedback-toast");
 if (adminFeedbackToast) bootstrap.Toast.getOrCreateInstance(adminFeedbackToast).show();
 
+document.querySelectorAll('input.form-control[type="date"]').forEach(input => {
+    const updateDateColor = () => input.classList.toggle("date-empty", !input.value);
+    updateDateColor();
+    input.addEventListener("input", updateDateColor);
+    input.addEventListener("change", updateDateColor);
+    window.addEventListener("pageshow", updateDateColor);
+    input.form?.addEventListener("reset", () => requestAnimationFrame(updateDateColor));
+});
+
 document.querySelectorAll("[data-clear-zero-on-focus]").forEach(input => {
     input.addEventListener("focus", () => {
         if (input.value === "0") input.value = "";

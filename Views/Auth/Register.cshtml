@@ -28,7 +28,7 @@
             <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
             <button class="btn btn-primary auth-submit" type="submit">Tạo tài khoản</button>
         </form>
-        <p class="auth-switch">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+        <p class="auth-switch text-action-row justify-content-center"><span>Đã có tài khoản?</span><a class="btn btn-link" asp-action="Login">Đăng nhập</a></p>
     </div>
 </section>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

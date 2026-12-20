@@ -1,14 +1,15 @@
 @model OrderReceiptViewModel
 @{
     ViewData["Title"] = "Thanh toán thành công";
+    ViewData["BodyClass"] = "bg-white";
 }
 
 <section class="success-page" aria-labelledby="checkout-success-title">
-    <div class="card card-body success-card">
+    <div class="card card-body success-card border-0">
         <span class="badge rounded-pill text-bg-success success-icon" aria-hidden="true">✓</span>
         <h1 id="checkout-success-title">Thanh toán thành công</h1>
         <p>Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được lưu.</p>
-        <div class="card card-body order-number">
+        <div class="card card-body order-number border-0">
             <span>Mã đơn hàng</span>
             <strong>@Model.OrderNumber</strong>
             <span>@Model.ItemCount sản phẩm · @Model.TotalAmount.ToString("N0") đ</span>

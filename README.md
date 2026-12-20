@@ -55,10 +55,12 @@ dotnet build
 - Xóa có Bootstrap Modal xác nhận, hiển thị tên sản phẩm in đậm và ID. Thông báo thêm/sửa/xóa dùng Toast, tự ẩn sau 5 giây.
 - Kết quả lọc hiển thị “Tìm thấy X sản phẩm.”; **Đặt lại mặc định** nằm cạnh dòng này, xóa điều kiện và quay về trang 1.
 - Khi Admin xem storefront, liên kết **Về quản trị** trong thanh chế độ xem mở trang Doanh thu mặc định.
-- Đơn hàng: chọn ngày, xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy.
+- Đơn hàng: tìm mã đơn hoặc khách hàng sau 350ms; chọn ngày/trạng thái lọc ngay, không cần nút Lọc. Xem danh sách/chi tiết và đổi trạng thái giữa Mới, Đã giao, Đã thanh toán, Đã hủy. Danh sách có 10 đơn/trang, phân trang bên phải và giữ các bộ lọc; lọc mới về trang 1, dòng tổng đếm toàn bộ kết quả phù hợp.
 - UI đơn hàng dùng cùng heading, field/button 54px và bảng padding 20px với quản lý sản phẩm. Bộ lọc ngày dùng Bootstrap Grid; số lượng/tiền căn phải, trạng thái dùng Badge nền nhạt từ token Bootstrap. Phản hồi cập nhật trạng thái dùng Toast tự ẩn sau 5 giây.
 - Doanh thu: chọn ngày để xem tổng ngày/tháng/năm và biểu đồ doanh thu 7 ngày kết thúc ở ngày đó. Doanh thu tính các đơn **Đã thanh toán** và **Đã giao**; loại trừ Mới và Đã hủy.
-- Trang doanh thu có bộ lọc ngày cùng hàng với button; ba card tách tiêu đề, số tiền và kỳ thống kê. Tổng tháng/năm tính toàn bộ tháng/năm chứa ngày được chọn. Biểu đồ luôn có 7 mốc từ ngày chọn trừ 6 ngày đến ngày chọn, cuộn ngang khi màn hình hẹp. Ngày bằng 0 không vẽ cột màu; cả 7 ngày bằng 0 có thông báo và vẫn giữ đủ mốc ngày.
+- Các trang quản lý sản phẩm, đơn hàng và doanh thu dùng chung bố cục heading/nút; field chữ 16px, cao 54px, padding ngang 20px và gap 16px. Kết quả lọc và “Đặt lại mặc định” nằm dưới field; tiền trong bảng căn phải.
+- Dòng text kèm hành động dùng `.text-action-row`, khoảng cách 4px: nội dung thường 400, text button 600, cùng cỡ 16px. Áp dụng trên cửa hàng, quản trị, banner chế độ xem và chuyển đăng nhập/đăng ký.
+- Trang doanh thu đổi ngày là cập nhật ngay tổng doanh thu và biểu đồ, không có nút Cập nhật thống kê; có trạng thái đang tải và hỗ trợ Back/Forward; tiêu đề card gộp kỳ thống kê (ví dụ “Doanh thu ngày 19/12/2026”), chữ thường 400; số tiền nhấn ở mức 600. Tổng tháng/năm tính toàn bộ tháng/năm chứa ngày được chọn. Biểu đồ luôn có 7 mốc từ ngày chọn trừ 6 ngày đến ngày chọn, cuộn ngang khi màn hình hẹp. Ngày bằng 0 không vẽ cột màu; cả 7 ngày bằng 0 có thông báo và vẫn giữ đủ mốc ngày.
 - Biểu đồ cột dùng **Chart.js 4.6.3**, lưu cục bộ trong dự án, với tooltip khi hover/focus; bấm mở đơn hàng đúng ngày. Trên điện thoại, chạm lần đầu xem số liệu, chạm lần nữa mở đơn hàng. Dùng phím ← → chọn ngày, Enter mở đơn hàng. Ngày chọn dùng accent, ngày khác xanh nhạt; animation cột nhẹ và tắt khi người dùng bật giảm chuyển động.
 - Khi admin xem storefront: có Giỏ hàng ở ngoài cùng bên phải, ẩn Đăng xuất trên top nav; thao tác mua trong trang chi tiết bị vô hiệu hóa. Đăng xuất vẫn nằm trong sidebar quản trị.
 
@@ -137,7 +139,7 @@ Dùng **Bootstrap 5.3.3 lưu cục bộ**. Component mới phải dựa trên Bo
 | [COMPONENTS.md](./COMPONENTS.md) | Kiểm kê component và quy ước bảo trì |
 | [Gallery HTML](./wwwroot/components.html) | Mẫu UI dùng chung CSS/Bootstrap với ứng dụng; không sửa dữ liệu thật |
 
-- Typography ngay sau Theme trong gallery: font Be Vietnam Pro; nội dung thường **400**, mức chữ nhấn duy nhất **Bold 700**.
+- Typography ngay sau Theme trong gallery: font Be Vietnam Pro; nội dung thường **400**, mức chữ nhấn duy nhất **Semibold 600**.
 - Button cao **54px**, radius **12px**. Primary nền đen; Accent xanh lime; Secondary có viền; text action gạch dưới, **padding ngang 0**; thao tác xóa dùng text đỏ.
 - Input và dropdown cao **54px**, nền trắng, radius **12px**, padding ngang **20px**; dropdown chừa khoảng cho mũi tên. Label cách field **8px**; textarea giữ nhiều dòng.
 - Field hover viền xám, focus viền tối, lỗi viền đỏ kèm thông báo; không có vòng shadow ngoài input/select. Autofill giữ nền trắng.

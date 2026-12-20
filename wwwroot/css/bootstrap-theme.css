@@ -8,6 +8,7 @@
     --shoe-control-width: 56px;
     --quantity-stepper-width: calc(3 * var(--shoe-control-width) - 2px);
     --bs-body-font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    --bs-body-font-weight: 400;
     --bs-body-color: var(--ink);
     --bs-body-bg: var(--paper);
     --bs-border-color: var(--line);
@@ -23,13 +24,17 @@
     --bs-border-radius-lg: 12px;
     --bs-focus-ring-color: rgba(88, 117, 9, .25);
 }
-h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
+b, strong { font-weight: 600; }
+.fw-bold { font-weight: 600 !important; }
+.badge { --bs-badge-font-weight: 600; }
+.text-action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 1rem; font-weight: 400; }
 .btn {
     height: 54px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    --bs-btn-font-weight: 700;
+    --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 1rem;
     --bs-btn-padding-y: .625rem;
     --bs-btn-border-radius: 12px;
@@ -83,14 +88,18 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
     --bs-btn-focus-shadow-rgb: 88, 117, 9;
 }
 .btn-link {
+    --bs-btn-border-radius: 4px;
+    width: fit-content;
+    height: auto;
+    border: 0;
     --bs-btn-color: var(--ink);
     --bs-btn-hover-color: var(--muted);
     --bs-btn-active-color: #000;
     --bs-btn-disabled-color: var(--muted);
     --bs-btn-font-size: 1rem;
-    --bs-btn-font-weight: 700;
+    --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 0;
-    --bs-btn-padding-y: .625rem;
+    --bs-btn-padding-y: 0;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
 }
@@ -124,6 +133,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
     border-radius: var(--bs-border-radius);
 }
 .form-control:not(textarea), .form-select { height: 54px; }
+.form-control[type="date"].date-empty { color: var(--bs-secondary-color); }
+.form-control[type="date"].date-empty::-webkit-datetime-edit { color: var(--bs-secondary-color); }
 .form-select { padding-right: 44px; background-position: right 20px center; }
 .form-control[type="file"] { padding-block: 0; line-height: 52px; }
 .form-control[type="file"]::file-selector-button {
@@ -154,7 +165,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
 .form-check-input:where(:enabled):hover { border-color: #92988e; }
 .form-check-input:checked:hover { border-color: var(--ink); }
 .form-check-input:focus { border-color: var(--ink); box-shadow: none; }
-.form-label { font-weight: 700; margin-bottom: 8px; }
+.form-label { font-weight: 600; margin-bottom: 8px; }
 .form-control.input-validation-error, .form-select.input-validation-error { border-color: var(--bs-form-invalid-border-color); }
 .form-control.is-invalid, .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
 .form-control:is(.is-invalid, .input-validation-error):focus,
@@ -167,7 +178,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
 }
 .validation-summary:empty, .field-validation-valid:empty { display: none !important; }
 .card { --bs-card-border-color: var(--line); --bs-card-border-radius: .75rem; --bs-card-bg: #fff; }
-.card.admin-form { --bs-card-border-width: 0; }
+.card.admin-form { --bs-card-border-width: 0; padding: 0; }
 .card-body { --bs-card-spacer-y: 1.5rem; --bs-card-spacer-x: 1.5rem; }
 .table { --bs-table-bg: #fff; --bs-table-color: var(--ink); --bs-table-border-color: var(--line); }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--lime); --bs-nav-pills-link-active-color: var(--ink); }
@@ -192,7 +203,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
     border-radius: 50%;
 }
 .accordion { --bs-accordion-border-color: var(--line); --bs-accordion-active-bg: #f1f3ed; --bs-accordion-active-color: var(--ink); --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); }
-.accordion-button { font-weight: 700; }
+.accordion-button { font-weight: 600; }
 .offcanvas { --bs-offcanvas-width: 520px; --bs-offcanvas-padding-x: 1.5rem; --bs-offcanvas-padding-y: 1.5rem; --bs-offcanvas-bg: #fff; }
 .offcanvas .accordion { --bs-accordion-bg: #fff; --bs-accordion-active-bg: #fff; }
 .filter-chips .badge {
@@ -240,7 +251,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 700; }
     height: 32px;
     padding: 0;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1;
 }
 .count-badge[hidden] { display: none !important; }

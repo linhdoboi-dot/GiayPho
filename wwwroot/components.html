@@ -5,9 +5,9 @@
   <title>Bootstrap components · Giày Phố</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/bootstrap-theme.css?v=ui-20261219-02"><link rel="stylesheet" href="css/site.css?v=ui-20261219-08">
+  <link rel="stylesheet" href="css/bootstrap-theme.css?v=ui-20261220-10"><link rel="stylesheet" href="css/site.css?v=ui-20261220-25">
   <style>.docs-anchor { scroll-margin-top: 6rem; } .docs-swatch { min-height: 80px; } .docs-preview-image { width: 100%; aspect-ratio: 4/3; object-fit: cover; }.docs-close-hover { opacity: var(--bs-btn-close-hover-opacity); background-color: var(--close-hover-bg); } .docs-close-pressed { opacity: 1; background-color: var(--close-active-bg); } .docs-close-focus { opacity: var(--bs-btn-close-focus-opacity); box-shadow: var(--bs-btn-close-focus-shadow); }
     .btn.docs-button-hover { color: var(--bs-btn-hover-color); background-color: var(--bs-btn-hover-bg); border-color: var(--bs-btn-hover-border-color); }
     .btn.docs-button-focus { color: var(--bs-btn-hover-color); background-color: var(--bs-btn-hover-bg); border-color: var(--bs-btn-hover-border-color); box-shadow: var(--bs-btn-focus-box-shadow); }
@@ -21,12 +21,12 @@
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center"><span class="badge text-bg-light">Bootstrap 5.3.3 · Giày Phố theme</span><div class="d-flex gap-3"><a class="link-light" href="/">Cửa hàng ↗</a><a class="link-light" href="/Admin">Quản trị ↗</a></div></div>
       <h1 class="display-4 fw-bold mt-4">Component từ Bootstrap.</h1>
-      <p class="lead mb-2">Cùng class gốc, cùng theme, cùng trạng thái trên cửa hàng và admin.</p><p class="small text-white-50">Cập nhật 19/12/2026 · field/button 54px · padding field/bảng 20px · sidebar padding 12px · icon Tabler outline 20px / nét 1.8px.</p>
+      <p class="lead mb-2">Cùng class gốc, cùng theme, cùng trạng thái trên cửa hàng và admin.</p><p class="small text-white-50">Cập nhật 20/12/2026 · field/nút nền hoặc viền 54px · text action ôm chữ · padding field/bảng 20px · sidebar padding 12px · icon Tabler outline 20px / nét 1.8px.</p>
       <p class="text-white-50 mb-0">Mẫu tương tác không thay đổi tài khoản, sản phẩm hoặc giỏ hàng thật. Màu, font và bo góc được tùy chỉnh từ Bootstrap; bố cục từng trang nằm trong site.css.</p>
     </div>
   </header>
-  <nav class="bg-white border-bottom sticky-top" aria-label="Nhóm component"><div class="container"><ul class="nav nav-pills flex-nowrap overflow-auto gap-1 py-2">
-    <li class="nav-item"><a class="nav-link text-nowrap" href="#foundation">Theme</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#typography">Typography</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#buttons">Button</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#forms">Form</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#filters">Offcanvas &amp; Size</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#cards">Card</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#tables">Table &amp; Pagination</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#revenue">Doanh thu</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#feedback">Alert &amp; Modal</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#mapping">Nguồn component</a></li>
+  <nav class="bg-white border-bottom" aria-label="Nhóm component"><div class="container"><ul class="nav nav-pills flex-nowrap overflow-auto gap-1 py-2">
+    <li class="nav-item"><a class="nav-link text-nowrap" href="#foundation">Theme</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#typography">Typography</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#buttons">Button</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#forms">Form</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#filters">Offcanvas &amp; Size</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#cards">Card</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#tables">Table &amp; Pagination</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#revenue">Doanh thu</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#feedback">Alert &amp; Modal</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#cart-checkout">Giỏ hàng &amp; Thành công</a></li><li class="nav-item"><a class="nav-link text-nowrap" href="#mapping">Nguồn component</a></li>
   </ul></div></nav>
   <main class="container py-5">
     <section id="foundation" class="docs-anchor mb-5">
@@ -41,14 +41,14 @@
     </section>
     <section id="typography" class="docs-anchor mb-5">
       <h2 class="h3">02 · Typography</h2>
-      <p class="text-body-secondary">Font Be Vietnam Pro, fallback system sans-serif. Chỉ dùng một mức chữ nhấn: Bold 700; nội dung thường 400. Mẫu bên dưới dùng class Bootstrap và CSS hiện có của ứng dụng.</p>
+      <p class="text-body-secondary">Font Be Vietnam Pro, fallback system sans-serif. Nội dung thường 400; text action Semibold 600; heading và chữ nhấn Semibold 600; menu sidebar Medium 500. Mẫu bên dưới dùng class Bootstrap và CSS hiện có của ứng dụng.</p>
       <div class="row g-3 mb-3">
         <div class="col-lg-6"><article class="card h-100"><div class="card-header">Heading Bootstrap · responsive theo viewport</div><div class="card-body"><p class="h1">H1 · Tiêu đề lớn</p><p class="h2">H2 · Tiêu đề phần</p><p class="h3">H3 · Nhóm nội dung</p><p class="h4">H4 · Tiêu đề phụ</p><p class="h5">H5 · Tiêu đề modal</p><p class="h6 mb-0">H6 · Tiêu đề nhỏ</p></div></article></div>
-        <div class="col-lg-6"><article class="card h-100"><div class="card-header">Body, chữ phụ và độ đậm</div><div class="card-body"><p>Nội dung mặc định · 16px / line-height 1.5.</p><p class="text-body-secondary">Chữ phụ · mô tả, thông tin hỗ trợ.</p><p class="small">Chữ nhỏ · 14px / line-height 1.5.</p><p class="fw-bold mb-0">Độ đậm dùng chung · Bold 700</p></div></article></div>
+        <div class="col-lg-6"><article class="card h-100"><div class="card-header">Body, chữ phụ và độ đậm</div><div class="card-body"><p>Nội dung mặc định · 16px / line-height 1.5.</p><p class="text-body-secondary">Chữ phụ · mô tả, thông tin hỗ trợ.</p><p class="small">Chữ nhỏ · 14px / line-height 1.5.</p><p class="fw-bold mb-0">Độ đậm dùng chung · Semibold 600</p></div></article></div>
         <div class="col-lg-6"><article class="card h-100"><div class="card-header">Heading thực tế · quản trị</div><div class="card-body"><div class="admin-page p-0"><span class="category">Khu vực quản trị · 14px</span><h1>Quản lý sản phẩm</h1><p class="text-body-secondary mb-0">Tìm thấy 2 sản phẩm.</p></div><p class="small text-body-secondary mt-3 mb-0">.admin-page h1 · clamp(2.4rem, 6vw, 4rem); letter-spacing −.07em.</p></div></article></div>
         <div class="col-lg-6"><article class="card h-100"><div class="card-header">Heading thực tế · đăng nhập</div><div class="card-body"><div class="auth-card p-0 w-100"><h1>Đăng nhập</h1><p class="auth-lead mb-0">Đăng nhập để tiếp tục mua sắm và quản lý tài khoản.</p></div><p class="small text-body-secondary mt-3 mb-0">.auth-card h1 · clamp(2.2rem, 6vw, 3.4rem); letter-spacing −.06em.</p></div></article></div>
         <div class="col-lg-6"><article class="card h-100"><div class="card-header">Tên sản phẩm và giá</div><div class="card-body"><div class="product h-auto"><h3>Metro Sand</h3><p class="product-description">Giày tông cát, dễ phối cùng quần jeans.</p></div><div class="price-display"><strong class="current-price">890.000 ₫</strong><del class="old-price">990.000 ₫</del></div><p class="small text-body-secondary mt-3 mb-0">Tên 20px · mô tả .9rem · giá bán 1.35rem · giá gốc 1.05rem.</p></div></article></div>
-        <div class="col-lg-6"><article class="card h-100"><div class="card-header">Label, thông báo và text action</div><div class="card-body"><label class="form-label" for="typo-field">Tên sản phẩm · weight 700</label><input id="typo-field" class="form-control" placeholder="Label cách field 8px"><p class="form-text">Thông tin hỗ trợ của field.</p><p class="text-danger small">Ví dụ lỗi: vui lòng nhập tên sản phẩm.</p><div class="d-flex align-items-center gap-3"><a class="btn btn-link" href="#typography">Xem tất cả sản phẩm</a><button class="btn btn-link text-danger" type="button">Xóa</button></div><p class="small text-body-secondary mb-0">Text action 16px · weight 700 · gạch dưới · không padding ngang.</p></div></article></div>
+        <div class="col-lg-6"><article class="card h-100"><div class="card-header">Label, thông báo và text action</div><div class="card-body"><label class="form-label" for="typo-field">Tên sản phẩm · weight 600</label><input id="typo-field" class="form-control" placeholder="Label cách field 8px"><p class="form-text">Thông tin hỗ trợ của field.</p><p class="text-danger small">Ví dụ lỗi: vui lòng nhập tên sản phẩm.</p><div class="d-flex align-items-center gap-3"><a class="btn btn-link" href="#typography">Xem tất cả sản phẩm</a><button class="btn btn-link text-danger" type="button">Xóa</button></div><p class="small text-body-secondary mb-0">Text action 16px · weight 600 · gạch dưới · ôm chữ · padding 0 · cao tự động (24px cho một dòng). Nội dung thường weight 400; text và nút đi kèm dùng .text-action-row, cách nhau 4px.</p></div></article></div>
       </div>
     </section>
     <section id="buttons" class="docs-anchor mb-5"><h2 class="h3">03 · Button, link và icon</h2><p class="text-body-secondary">Mỗi loại có đủ 5 trạng thái hiển thị sẵn để so sánh. Default có thể thử hover, nhấn và Tab; các ô còn lại là bản xem trước dùng cùng biến Bootstrap.</p><div id="button-states"><article class="card mb-3" data-button-variant="primary"><div class="card-header"><h3 class="h6 mb-0">Primary · .btn.btn-primary</h3></div><div class="card-body"><div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3"><div class="col"><div class="border rounded-3 p-3 h-100 text-center"><p class="small text-body-secondary mb-3">Default</p><button class="btn btn-primary " type="button"  aria-label="Primary · .btn.btn-primary: Default">Lưu</button></div></div><div class="col"><div class="border rounded-3 p-3 h-100 text-center"><p class="small text-body-secondary mb-3">Hover</p><button class="btn btn-primary docs-button-hover" type="button"  aria-label="Primary · .btn.btn-primary: Hover">Lưu</button></div></div><div class="col"><div class="border rounded-3 p-3 h-100 text-center"><p class="small text-body-secondary mb-3">Pressed</p><button class="btn btn-primary active" type="button"  aria-label="Primary · .btn.btn-primary: Pressed">Lưu</button></div></div><div class="col"><div class="border rounded-3 p-3 h-100 text-center"><p class="small text-body-secondary mb-3">Focus</p><button class="btn btn-primary docs-button-focus" type="button"  aria-label="Primary · .btn.btn-primary: Focus">Lưu</button></div></div><div class="col"><div class="border rounded-3 p-3 h-100 text-center"><p class="small text-body-secondary mb-3">Disabled</p><button class="btn btn-primary " type="button" disabled aria-label="Primary · .btn.btn-primary: Disabled">Lưu</button></div></div></div></div></article>
@@ -89,27 +89,72 @@
       </div>
     </section>
     <section id="cards" class="docs-anchor mb-5">
-      <h2 class="h3">06 · Card &amp; List group</h2><p class="text-body-secondary">Nền, viền và bo góc từ Bootstrap Card. CSS trang chỉ bổ sung tỷ lệ ảnh và sắp xếp nội dung.</p>
-      <div class="row g-3">
-        <div class="col-md-4"><article class="card h-100"><img class="card-img-top docs-preview-image" src="images/street.jpg" alt="Metro Sand" loading="lazy"><div class="card-body d-flex flex-column"><span class="small text-body-secondary">ID 1 · Lifestyle</span><h3 class="card-title h5 mt-1">Metro Sand</h3><p class="card-text text-body-secondary">Giày tông cát, dễ phối cùng quần jeans.</p><div class="price-display mt-auto"><strong class="current-price">890.000 ₫</strong><del class="old-price">990.000 ₫</del><span class="badge text-bg-success">Giảm 10%</span></div></div></article></div>
-        <div class="col-md-4"><article class="card mb-3"><div class="card-body"><span class="text-body-secondary">Sản phẩm mẫu</span><p class="display-6 fw-bold mb-1">30</p><a href="#tables">Xem danh sách →</a></div></article><article class="card"><div class="card-header">Gần đây · List group</div><div class="list-group list-group-flush"><a class="list-group-item list-group-item-action" href="#cards">Metro Sand <span class="badge text-bg-light float-end">Nike</span></a><a class="list-group-item list-group-item-action" href="#cards">Pace Cloud <span class="badge text-bg-light float-end">Puma</span></a></div></article></div>
-        <div class="col-md-4"><article class="card card-body text-bg-dark h-100"><span class="small text-white-50">Chuyển khu vực</span><h3 class="h5 mt-2">Đang ở khu vực quản trị</h3><p class="text-white-50">Card tối dùng cùng nền tảng card với các biến thể khác.</p><a class="btn btn-accent mt-auto" href="#tables">Mở danh sách mẫu</a></article></div>
+      <h2 class="h3">06 · Card</h2>
+      <p class="text-body-secondary">Các card đang dùng trong ứng dụng: sản phẩm, doanh thu và tóm tắt đơn hàng. Chữ thường 400, chữ nhấn 600; text action dùng .btn.btn-link, ôm chữ và không padding.</p>
+      <div class="row g-3 align-items-start">
+        <div class="col-md-4">
+          <h3 class="h6">Card sản phẩm</h3>
+          <article class="card product">
+            <a class="product-image-link" href="#cart-checkout" aria-label="Xem mẫu Metro Sand"><img class="card-img-top" src="images/street.jpg" alt="Metro Sand" loading="lazy"></a>
+            <div class="card-body product-info">
+              <span class="category">ID 1 · Lifestyle</span>
+              <h3 class="card-title"><a href="#cart-checkout">Metro Sand</a></h3>
+              <p class="product-description">Giày tông cát, dễ phối cùng quần jeans.</p>
+              <div class="product-prices"><div class="price-display"><strong class="current-price">890.000 ₫</strong><del class="old-price">990.000 ₫</del><span class="badge text-bg-success">Giảm 10%</span></div></div>
+            </div>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <h3 class="h6">Card doanh thu ngày</h3>
+          <div class="revenue-summary d-block m-0">
+            <article class="card"><div class="card-body p-4">
+              <h3 class="h6 mb-0">Doanh thu ngày 19/12/2026</h3>
+              <strong>1.250.000 đ</strong>
+              <a class="btn btn-link" href="#demo-orders-filter">Xem đơn hàng trong ngày</a>
+            </div></article>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h3 class="h6">Card tóm tắt đơn hàng</h3>
+          <aside class="card card-body order-summary" aria-labelledby="demo-summary-title">
+            <h3 id="demo-summary-title">Tóm tắt đơn hàng</h3>
+            <div class="cart-summary-line"><span>Tạm tính</span><strong>2.080.000 đ</strong></div>
+            <a class="btn btn-primary cart-checkout-button" href="#cart-checkout">Thanh toán</a>
+          </aside>
+        </div>
       </div>
     </section>
     <section id="tables" class="docs-anchor mb-5">
       <h2 class="h3">07 · Table, pagination, navigation</h2>
-      <p class="text-body-secondary">Bảng dùng đúng class admin-table của trang quản trị: padding 20px, ảnh sản phẩm, Sửa/Xóa dạng text action. Field và nút cao 54px. Tìm kiếm tự cập nhật sau 350ms, dropdown lọc ngay; dòng kết quả và Đặt lại mặc định nằm dưới field.</p>
+      <p class="text-body-secondary">Bảng dùng đúng class admin-table của trang quản trị: padding 20px, ảnh sản phẩm, Sửa/Xóa dạng text action cách nhau 16px. Form thêm/sửa sản phẩm có padding ngoài 0, cách tiêu đề 24px. Field và nút nền/viền cao 54px; text action ôm chữ. Tìm kiếm tự cập nhật sau 350ms, dropdown lọc ngay; dòng kết quả và Đặt lại mặc định nằm dưới field. Search/filter cuộn theo trang; chỉ heading bảng sticky khi rời màn hình, nền và divider kéo hết chiều ngang. Bảng cao tự nhiên, không có khung cuộn cố định.</p>
       <form id="demo-search-form" class="admin-list-filters">
-        <div class="admin-form-field"><label class="visually-hidden" for="demo-query">Tìm tên</label><input class="form-control form-control-sm" id="demo-query" type="search" placeholder="Tìm theo tên sản phẩm…"></div>
-        <div class="admin-form-field"><label class="visually-hidden" for="demo-filter-brand">Thương hiệu</label><select class="form-select form-select-sm" id="demo-filter-brand"><option value="">Tất cả thương hiệu</option><option>Nike</option><option>Puma</option></select></div>
-        <div class="admin-form-field"><label class="visually-hidden" for="demo-filter-category">Danh mục</label><select class="form-select form-select-sm" id="demo-filter-category"><option value="">Tất cả danh mục</option><option>Lifestyle</option><option>Chạy bộ</option></select></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-query">Tìm tên</label><input class="form-control" id="demo-query" type="search" placeholder="Tìm theo tên sản phẩm…"></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-filter-brand">Thương hiệu</label><select class="form-select" id="demo-filter-brand"><option value="">Tất cả thương hiệu</option><option>Nike</option><option>Puma</option></select></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-filter-category">Danh mục</label><select class="form-select" id="demo-filter-category"><option value="">Tất cả danh mục</option><option>Lifestyle</option><option>Chạy bộ</option></select></div>
       </form>
-      <div class="d-flex align-items-center flex-wrap gap-3 mb-3"><p id="demo-result-summary" class="text-body-secondary mb-0">2 sản phẩm.</p><button id="demo-reset-filters" class="btn btn-link" type="reset" form="demo-search-form" hidden>Đặt lại mặc định</button></div>
-      <div class="table-responsive border rounded-3 mb-3"><table class="table align-middle mb-0 admin-table"><thead><tr><th>Sản phẩm</th><th>Thương hiệu</th><th>Danh mục</th><th>Giá bán</th><th>Thao tác</th></tr></thead><tbody><tr data-sample-row data-name="Metro Sand" data-brand="Nike" data-category="Lifestyle"><td><div class="admin-product-cell"><img src="images/street.jpg" alt="Metro Sand"><div><strong>Metro Sand</strong><span>ID 1</span></div></div></td><td>Nike</td><td>Lifestyle</td><td>890.000 ₫</td><td><div class="admin-actions"><button class="btn btn-link" type="button" data-demo-edit>Sửa</button><button class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#demo-delete-modal" data-product="Metro Sand · ID 1" type="button">Xóa</button></div></td></tr>
-<tr data-sample-row data-name="Pace Cloud" data-brand="Puma" data-category="Chạy bộ"><td><div class="admin-product-cell"><img src="images/run.jpg" alt="Pace Cloud"><div><strong>Pace Cloud</strong><span>ID 2</span></div></div></td><td>Puma</td><td>Chạy bộ</td><td>1.190.000 ₫</td><td><div class="admin-actions"><button class="btn btn-link" type="button" data-demo-edit>Sửa</button><button class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#demo-delete-modal" data-product="Pace Cloud · ID 2" type="button">Xóa</button></div></td></tr><tr id="demo-table-empty" hidden><td colspan="5">Không tìm thấy sản phẩm mẫu.</td></tr></tbody></table></div>
+      <div class="text-action-row mb-3"><p id="demo-result-summary" class="text-body-secondary mb-0">2 sản phẩm.</p><button id="demo-reset-filters" class="btn btn-link" type="reset" form="demo-search-form" hidden>Đặt lại mặc định</button></div>
+      <div class="table-responsive border rounded-3 mb-3"><table class="table align-middle mb-0 admin-table"><thead><tr><th>Sản phẩm</th><th>Thương hiệu</th><th>Danh mục</th><th class="text-end">Giá bán</th><th>Thao tác</th></tr></thead><tbody><tr data-sample-row data-name="Metro Sand" data-brand="Nike" data-category="Lifestyle"><td><div class="admin-product-cell"><img src="images/street.jpg" alt="Metro Sand"><div><strong>Metro Sand</strong><span>ID 1</span></div></div></td><td>Nike</td><td>Lifestyle</td><td class="text-end text-nowrap">890.000 ₫</td><td><div class="admin-actions"><button class="btn btn-link" type="button" data-demo-edit>Sửa</button><button class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#demo-delete-modal" data-product="Metro Sand · ID 1" type="button">Xóa</button></div></td></tr>
+<tr data-sample-row data-name="Pace Cloud" data-brand="Puma" data-category="Chạy bộ"><td><div class="admin-product-cell"><img src="images/run.jpg" alt="Pace Cloud"><div><strong>Pace Cloud</strong><span>ID 2</span></div></div></td><td>Puma</td><td>Chạy bộ</td><td class="text-end text-nowrap">1.190.000 ₫</td><td><div class="admin-actions"><button class="btn btn-link" type="button" data-demo-edit>Sửa</button><button class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#demo-delete-modal" data-product="Pace Cloud · ID 2" type="button">Xóa</button></div></td></tr><tr id="demo-table-empty" hidden><td colspan="5">Không tìm thấy sản phẩm mẫu.</td></tr></tbody></table></div>
       <p id="demo-edit-status" class="small text-body-secondary" role="status"></p>
+      <div class="table-responsive border rounded-3 mb-3"><table class="table admin-table mb-0"><caption class="visually-hidden">Mẫu dòng tổng đơn hàng</caption><tbody><tr class="order-total"><th scope="row" class="text-end">Tổng đơn hàng</th><td class="text-end text-nowrap fw-bold">1.250.000 đ</td></tr></tbody></table></div>
+
+      <h3 class="h5 mt-4">Danh sách đơn hàng · lọc tự động</h3>
+      <p class="small text-body-secondary">Mã đơn hàng → Khách hàng → Ngày tạo đơn → Trạng thái. Label ẩn; tìm sau 350ms, chọn ngày/trạng thái lọc ngay. 10 đơn/trang; không có nút Lọc hoặc Xem doanh thu.</p>
+      <form id="demo-orders-filter" class="order-filters" role="search">
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-orders-number">Mã đơn hàng</label><input id="demo-orders-number" class="form-control" type="search" placeholder="Tìm mã đơn hàng…"></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-orders-customer">Tên khách hàng</label><input id="demo-orders-customer" class="form-control" type="search" placeholder="Tìm khách hàng…"></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-orders-date">Ngày tạo đơn</label><input id="demo-orders-date" class="form-control date-empty" type="date"></div>
+        <div class="admin-form-field"><label class="visually-hidden" for="demo-orders-status">Trạng thái</label><select id="demo-orders-status" class="form-select"><option value="">Tất cả trạng thái</option><option value="New">Mới</option><option value="Shipped">Đã giao</option><option value="Paid">Đã thanh toán</option><option value="Cancelled">Đã hủy</option></select></div>
+      </form>
+      <div class="text-action-row mb-3"><p id="demo-orders-summary" class="text-body-secondary mb-0" role="status">2 đơn hàng.</p><button id="demo-orders-reset" class="btn btn-link" type="reset" form="demo-orders-filter" hidden>Đặt lại mặc định</button></div>
+      <div id="demo-orders-table" class="table-responsive border rounded-3 mb-3">
+        <table class="table align-middle mb-0 admin-table order-table"><thead><tr><th scope="col">Mã đơn hàng</th><th scope="col">Khách hàng</th><th scope="col">Ngày tạo đơn</th><th scope="col" class="text-end">Số lượng</th><th scope="col" class="text-end">Tổng tiền</th><th scope="col">Trạng thái</th></tr></thead>
+          <tbody><tr data-demo-order data-number="GP-DEMO-001" data-customer="Nguyễn Minh Anh" data-date="2026-12-19" data-status="New"><td><strong>GP-DEMO-001</strong></td><td>Nguyễn Minh Anh</td><td class="text-nowrap">19/12/2026 12:00</td><td class="text-end">1</td><td class="text-end text-nowrap">890.000 đ</td><td><span class="badge rounded-pill order-status order-status-new">Mới</span></td></tr>
+          <tr data-demo-order data-number="GP-DEMO-002" data-customer="Trần Ngọc Linh" data-date="2026-12-20" data-status="Paid"><td><strong>GP-DEMO-002</strong></td><td>Trần Ngọc Linh</td><td class="text-nowrap">20/12/2026 09:30</td><td class="text-end">2</td><td class="text-end text-nowrap">2.080.000 đ</td><td><span class="badge rounded-pill order-status order-status-paid">Đã thanh toán</span></td></tr></tbody>
+        </table>
+      </div>
       <div class="order-detail-grid mb-3">
-        <article class="card card-body p-4" aria-labelledby="demo-customer-title"><h3 id="demo-customer-title" class="h5 mb-3">Thông tin khách hàng</h3><dl class="row gx-3 gy-3 mb-0 w-100"><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Họ tên</dt><dd class="col-12 col-sm-8 mb-0"><strong>Nguyễn Minh Anh</strong></dd><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Email</dt><dd class="col-12 col-sm-8 mb-0 text-break">minhanh@giaypho.local</dd><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Thời gian đặt</dt><dd class="col-12 col-sm-8 mb-0">19/12/2026 12:00</dd></dl></article>
+        <article class="card card-body p-4" aria-labelledby="demo-customer-title"><h3 id="demo-customer-title" class="h5 mb-3">Thông tin khách hàng</h3><dl class="row gx-3 gy-3 mb-0 w-100"><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Họ tên</dt><dd class="col-12 col-sm-8 mb-0"><strong>Nguyễn Minh Anh</strong></dd><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Email</dt><dd class="col-12 col-sm-8 mb-0 text-break">minhanh@giaypho.local</dd><dt class="col-12 col-sm-4 text-body-secondary fw-normal">Ngày tạo đơn</dt><dd class="col-12 col-sm-8 mb-0">19/12/2026 12:00</dd></dl></article>
         <article class="card card-body p-4" aria-labelledby="demo-order-status-title"><h3 id="demo-order-status-title" class="h5">Trạng thái đơn hàng</h3><form class="order-status-form" data-demo-form><select id="demo-order-status" class="form-select" aria-labelledby="demo-order-status-title"><option>Mới</option><option>Đã giao</option><option>Đã thanh toán</option><option>Đã hủy</option></select><button class="btn btn-primary" type="submit">Lưu trạng thái</button><p class="small text-body-secondary mb-0" role="status" data-demo-status></p></form></article>
       </div>
       <div class="row g-3 mb-3">
@@ -117,13 +162,13 @@
         <div class="col-md-6"><article class="card card-body h-100"><h3 class="h6">Đơn hàng · không có kết quả</h3><p class="text-body-secondary mb-0" role="status">Không có đơn hàng trong ngày 09/12/2026.</p><p class="small text-body-secondary mt-3 mb-0">Chỉ hiển thị thông báo trên nền trang, không bảng trống hay dòng 0 đơn hàng. Khung ngoài chỉ dùng để trình bày mẫu.</p></article></div>
       </div>
       <article class="card card-body mb-3"><h3 class="h6">Đơn hàng · trạng thái</h3><div class="d-flex flex-wrap gap-2"><span class="badge rounded-pill order-status order-status-new">Mới</span><span class="badge rounded-pill order-status order-status-shipped">Đã giao</span><span class="badge rounded-pill order-status order-status-paid">Đã thanh toán</span><span class="badge rounded-pill order-status order-status-cancelled">Đã hủy</span></div><p class="small text-body-secondary mt-3 mb-0">Badge chữ 14px, màu nền nhạt từ token Bootstrap; badge giảm giá cũng dùng chữ 14px. Bảng đơn hàng dùng admin-table, số lượng/tiền căn phải; phản hồi cập nhật dùng Toast.</p></article>
-      <div class="row g-3"><div class="col-md-6"><div class="card card-body"><h3 class="h6">Pagination · tròn 40 × 40px</h3><nav aria-label="Phân trang mẫu"><ul class="pagination justify-content-end mb-0" id="demo-pagination"><li class="page-item active"><a class="page-link" href="#tables" aria-current="page">1</a></li><li class="page-item"><a class="page-link" href="#tables">2</a></li><li class="page-item"><a class="page-link" href="#tables">3</a></li></ul></nav></div></div><div class="col-md-6"><div class="card card-body"><h3 class="h6">Sidebar · nền chọn xanh nhạt</h3><div class="admin-sidebar border-0 h-auto position-static"><nav class="nav nav-pills flex-column admin-sidebar-nav" aria-label="Điều hướng mẫu"><a class="nav-link" href="#cards"><svg class="icon icon-tabler icon-tabler-layout-dashboard" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> </svg>Tổng quan</a><a class="nav-link active" href="#tables" aria-current="page"><svg class="icon icon-tabler icon-tabler-shoe" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1" /> <path d="M14 13l1 -2" /> <path d="M8 18v-1a4 4 0 0 0 -4 -4h-1" /> <path d="M10 12l1.5 -3" /> </svg>Sản phẩm</a><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-receipt" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" /> </svg>Đơn hàng</a><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-chart-line" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /> </svg>Doanh thu</a></nav><div class="nav nav-pills flex-column admin-sidebar-bottom"><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-arrow-up-right" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M17 7l-10 10" /> <path d="M8 7l9 0l0 9" /> </svg>Về cửa hàng</a><button class="nav-link" type="button"><svg class="icon icon-tabler icon-tabler-logout" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /> </svg>Đăng xuất</button></div></div></div></div></div>
+      <div class="row g-3"><div class="col-md-6"><div class="card card-body"><h3 class="h6">Pagination · tròn 40 × 40px</h3><p class="small text-body-secondary">Sản phẩm: 12 mục/trang; đơn hàng: 10 mục/trang, căn phải; chuyển trang giữ bộ lọc, lọc mới về trang 1.</p><nav aria-label="Phân trang mẫu"><ul class="pagination justify-content-end mb-0" id="demo-pagination"><li class="page-item active"><a class="page-link" href="#tables" aria-current="page">1</a></li><li class="page-item"><a class="page-link" href="#tables">2</a></li><li class="page-item"><a class="page-link" href="#tables">3</a></li></ul></nav></div></div><div class="col-md-6"><div class="card card-body"><h3 class="h6">Sidebar · nền chọn xanh nhạt</h3><div class="admin-sidebar border-0 h-auto position-static"><div class="admin-sidebar-header"><a class="admin-sidebar-brand" href="#theme"><span class="logo">GIÀY<span>PHỐ</span><i></i></span></a><span class="admin-divider" aria-hidden="true">|</span><span class="admin-sidebar-title">Trang quản trị</span></div><nav class="nav nav-pills flex-column admin-sidebar-nav" aria-label="Điều hướng mẫu"><a class="nav-link" href="#cards"><svg class="icon icon-tabler icon-tabler-layout-dashboard" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> </svg>Tổng quan</a><a class="nav-link active" href="#tables" aria-current="page"><svg class="icon icon-tabler icon-tabler-shoe" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1" /> <path d="M14 13l1 -2" /> <path d="M8 18v-1a4 4 0 0 0 -4 -4h-1" /> <path d="M10 12l1.5 -3" /> </svg>Sản phẩm</a><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-receipt" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" /> </svg>Đơn hàng</a><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-chart-line" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /> </svg>Doanh thu</a></nav><div class="nav nav-pills flex-column admin-sidebar-bottom"><div class="admin-sidebar-account-info" title="Nguyễn Minh Anh · Quản trị viên"><strong class="admin-sidebar-user">Nguyễn Minh Anh</strong><span class="admin-sidebar-role">Quản trị viên</span></div><a class="nav-link" href="#tables"><svg class="icon icon-tabler icon-tabler-arrow-up-right" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M17 7l-10 10" /> <path d="M8 7l9 0l0 9" /> </svg>Về cửa hàng</a><button class="nav-link" type="button"><svg class="icon icon-tabler icon-tabler-logout" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /> </svg>Đăng xuất</button></div></div></div></div></div>
     </section>
     <section id="revenue" class="docs-anchor mb-5">
-      <h2 class="h3">Mẫu trang · Doanh thu</h2>
-      <p class="text-body-secondary">Dữ liệu mẫu để kiểm tra ba kỳ thống kê và biểu đồ 7 ngày, gồm ngày chọn và 6 ngày trước. Biểu đồ cuộn ngang trên màn hình nhỏ; ngày bằng 0 không có cột màu.</p>
+      <h2 class="h3">Mẫu trang · Doanh thu</h2><div class="revenue-heading mb-3"><h2 class="h3 mb-0">Doanh thu</h2><div class="revenue-date-filter"><label class="visually-hidden" for="demo-revenue-date">Ngày thống kê</label><input id="demo-revenue-date" class="form-control" type="date" value="2026-12-19" readonly></div></div>
+      <p class="text-body-secondary">Trang doanh thu tự cập nhật khi đổi ngày, không cần nút Cập nhật thống kê. Dữ liệu mẫu để kiểm tra ba kỳ thống kê và biểu đồ 7 ngày, gồm ngày chọn và 6 ngày trước. Biểu đồ cuộn ngang trên màn hình nhỏ; ngày bằng 0 không có cột màu.</p>
       <div class="revenue-summary">
-        <article class="card"><div class="card-body p-4"><h3 class="h6 mb-0">Doanh thu ngày 19/12/2026</h3><strong id="demo-revenue-day">1.250.000 đ</strong></div></article>
+        <article class="card"><div class="card-body p-4"><h3 class="h6 mb-0">Doanh thu ngày 19/12/2026</h3><strong id="demo-revenue-day">1.250.000 đ</strong><a class="btn btn-link" href="#tables">Xem đơn hàng trong ngày</a></div></article>
         <article class="card"><div class="card-body p-4"><h3 class="h6 mb-0">Doanh thu tháng 12/2026</h3><strong>12.450.000 đ</strong></div></article>
         <article class="card"><div class="card-body p-4"><h3 class="h6 mb-0">Doanh thu năm 2026</h3><strong>123.000.000 đ</strong></div></article>
       </div>
@@ -138,7 +183,33 @@
     </section>
     <section id="feedback" class="docs-anchor mb-5">
       <h2 class="h3">08 · Alert, modal, toast &amp; input group</h2>
-      <div class="row g-3"><div class="col-md-6"><article class="card h-100"><div class="card-header">Validation và trạng thái trống</div><div class="card-body"><p class="small text-body-secondary">Phản hồi thành công dùng Toast; bấm “Hiện toast” ở mẫu bên cạnh.</p><div class="alert alert-danger" role="alert">Ví dụ: vui lòng kiểm tra thông tin nhập.</div><div class="alert alert-light border-0 bg-transparent mb-0">Giỏ hàng đang trống.</div><div class="d-flex align-items-center flex-wrap gap-3"><p class="fs-6 text-body-secondary mb-0">Không tìm thấy giày phù hợp.</p><a class="btn btn-link" href="/#san-pham">Xem tất cả sản phẩm</a></div></div></article></div><div class="col-md-6"><article class="card h-100"><div class="card-header">Input group · số lượng</div><div class="card-body"><div class="input-group input-group-sm quantity-stepper mb-3" role="group" aria-label="Số lượng mẫu"><button class="btn btn-outline-secondary" id="demo-minus" type="button" aria-label="Giảm số lượng">−</button><span id="demo-qty" class="input-group-text" aria-live="polite">2</span><button class="btn btn-outline-secondary" id="demo-plus" type="button" aria-label="Tăng số lượng">+</button></div><div class="d-flex flex-wrap gap-2"><button class="btn btn-link text-danger" type="button" data-bs-toggle="modal" data-bs-target="#demo-delete-modal">Mở modal xóa</button><button class="btn btn-outline-secondary" type="button" id="demo-toast-button">Hiện toast</button></div></div></article></div></div>
+      <div class="row g-3"><div class="col-md-6"><article class="card h-100"><div class="card-header">Validation và trạng thái trống</div><div class="card-body"><p class="small text-body-secondary">Phản hồi thành công dùng Toast; bấm “Hiện toast” ở mẫu bên cạnh.</p><div class="alert alert-danger" role="alert">Ví dụ: vui lòng kiểm tra thông tin nhập.</div><div class="alert alert-light border-0 bg-transparent mb-0">Giỏ hàng đang trống.</div><div class="text-action-row"><p class="fs-6 text-body-secondary mb-0">Không tìm thấy giày phù hợp.</p><a class="btn btn-link" href="/#san-pham">Xem tất cả sản phẩm</a></div></div></article></div><div class="col-md-6"><article class="card h-100"><div class="card-header">Input group · số lượng</div><div class="card-body"><div class="input-group input-group-sm quantity-stepper mb-3" role="group" aria-label="Số lượng mẫu"><button class="btn btn-outline-secondary" id="demo-minus" type="button" aria-label="Giảm số lượng">−</button><span id="demo-qty" class="input-group-text" aria-live="polite">2</span><button class="btn btn-outline-secondary" id="demo-plus" type="button" aria-label="Tăng số lượng">+</button></div><div class="d-flex flex-wrap gap-2"><button class="btn btn-link text-danger" type="button" data-bs-toggle="modal" data-bs-target="#demo-delete-modal">Mở modal xóa</button><button class="btn btn-outline-secondary" type="button" id="demo-toast-button">Hiện toast</button></div></div></article></div></div>
+    </section>
+
+    <section id="cart-checkout" class="docs-anchor mb-5">
+      <h2 class="h3">Giỏ hàng &amp; Thanh toán thành công</h2>
+      <p class="text-body-secondary">Danh sách giỏ hàng không có khung, nên giữ divider dưới số sản phẩm và giữa các sản phẩm. Bảng quản trị đã có viền nên không thêm divider dưới số kết quả.</p>
+      <article class="mb-4" aria-labelledby="demo-cart-title">
+        <h3 id="demo-cart-title" class="h5">Giỏ hàng · có sản phẩm</h3>
+        <div id="demo-cart-heading" class="cart-section-heading"><span class="cart-page-count">2 sản phẩm</span><button id="demo-cart-clear" class="btn btn-link text-danger" type="button">Xóa hết</button></div>
+        <div id="demo-cart-content" class="list-group list-group-flush cart-page-items">
+          <div class="list-group-item bg-transparent cart-row"><img class="cart-item-image" src="images/street.jpg" alt="Metro Sand"><strong>Metro Sand · Size 36</strong><span class="cart-item-price text-nowrap">890.000 đ</span><span>1 đôi</span></div>
+          <div class="list-group-item bg-transparent cart-row"><img class="cart-item-image" src="images/run.jpg" alt="Pace Cloud"><strong>Pace Cloud · Size 36</strong><span class="cart-item-price text-nowrap">1.190.000 đ</span><span>1 đôi</span></div>
+        </div>
+        <p id="demo-cart-empty" class="text-body-secondary" role="status" hidden>Giỏ hàng đang trống.</p>
+        <button id="demo-cart-restore" class="btn btn-link mt-3" type="button" hidden>Khôi phục giỏ mẫu</button>
+      </article>
+      <h3 class="h5">Thanh toán thành công · nền trắng, không viền</h3>
+      <div class="bg-white rounded-3 p-4">
+        <div class="card card-body success-card border-0 mx-auto">
+          <span class="badge rounded-pill text-bg-success success-icon" aria-hidden="true">✓</span>
+          <h4 class="h3">Thanh toán thành công</h4>
+          <p>Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được lưu.</p>
+          <div class="card card-body order-number border-0"><span>Mã đơn hàng</span><strong>GP-DEMO-001</strong><span>2 sản phẩm · 2.080.000 đ</span></div>
+          <a class="btn btn-primary" href="#cards">Tiếp tục mua sắm</a>
+        </div>
+      </div>
+      <p class="small text-body-secondary mt-3">Trang thật có nền body trắng toàn bộ, cả khối thông báo và mã đơn đều không viền. Giỏ mẫu chỉ thay đổi dữ liệu hiển thị tại đây.</p>
     </section>
     <section id="mapping" class="docs-anchor mb-5">
       <h2 class="h3">09 · Component gốc &amp; phạm vi tùy chỉnh</h2>
@@ -156,7 +227,7 @@
   <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="demo-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-header"><span class="badge text-bg-success me-2">✓</span><strong class="me-auto">Thành công</strong><button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Đóng toast mẫu"></button></div><div class="toast-body">Đã cập nhật sản phẩm. Đây là thông báo mẫu.</div></div></div>
   <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
   <script src="lib/chartjs/chart.umd.js"></script>
-  <script src="js/revenue-chart.js?v=ui-20261219-03"></script>
+  <script src="js/revenue-chart.js?v=ui-20261220-01"></script>
   <script>
     // Demo state only; Bootstrap owns component behavior, focus, backdrop and transitions.
     function renderDemoRevenue(amounts) {
@@ -226,6 +297,51 @@
     document.getElementById('demo-minus').addEventListener('click', () => updateQuantity(-1));
     document.getElementById('demo-plus').addEventListener('click', () => updateQuantity(1));
     document.querySelectorAll('[data-demo-edit]').forEach(button => button.addEventListener('click', () => document.getElementById('demo-edit-status').textContent = 'Mẫu nút Sửa. Không thay đổi dữ liệu thật.'));
+
+    const demoOrdersForm = document.getElementById('demo-orders-filter');
+    const demoOrderNumber = document.getElementById('demo-orders-number');
+    const demoOrderCustomer = document.getElementById('demo-orders-customer');
+    const demoOrderDate = document.getElementById('demo-orders-date');
+    const demoOrderStatus = document.getElementById('demo-orders-status');
+    function filterDemoOrders() {
+      const number = demoOrderNumber.value.trim().toLocaleLowerCase('vi');
+      const customer = demoOrderCustomer.value.trim().toLocaleLowerCase('vi');
+      let count = 0;
+      document.querySelectorAll('[data-demo-order]').forEach(row => {
+        row.hidden = !(row.dataset.number.toLocaleLowerCase('vi').includes(number) &&
+          row.dataset.customer.toLocaleLowerCase('vi').includes(customer) &&
+          (!demoOrderDate.value || row.dataset.date === demoOrderDate.value) &&
+          (!demoOrderStatus.value || row.dataset.status === demoOrderStatus.value));
+        if (!row.hidden) count++;
+      });
+      demoOrderDate.classList.toggle('date-empty', !demoOrderDate.value);
+      const day = demoOrderDate.value ? ' trong ngày ' + demoOrderDate.value.split('-').reverse().join('/') : '';
+      document.getElementById('demo-orders-summary').textContent = count ? count + ' đơn hàng' + day + '.' : 'Không tìm thấy đơn hàng phù hợp' + (day || ' với bộ lọc') + '.';
+      document.getElementById('demo-orders-table').hidden = !count;
+      document.getElementById('demo-orders-reset').hidden = !(number || customer || demoOrderDate.value || demoOrderStatus.value);
+    }
+    let demoOrdersTimer;
+    const demoComposing = new Set();
+    function scheduleDemoOrders() { clearTimeout(demoOrdersTimer); if (!demoComposing.size) demoOrdersTimer = setTimeout(filterDemoOrders, 350); }
+    [demoOrderNumber, demoOrderCustomer].forEach(input => {
+      input.addEventListener('input', scheduleDemoOrders);
+      input.addEventListener('compositionstart', () => { demoComposing.add(input); clearTimeout(demoOrdersTimer); });
+      input.addEventListener('compositionend', () => { demoComposing.delete(input); scheduleDemoOrders(); });
+    });
+    [demoOrderDate, demoOrderStatus].forEach(input => input.addEventListener('change', () => { clearTimeout(demoOrdersTimer); filterDemoOrders(); }));
+    demoOrdersForm.addEventListener('submit', event => { event.preventDefault(); clearTimeout(demoOrdersTimer); if (!demoComposing.size) filterDemoOrders(); });
+    demoOrdersForm.addEventListener('reset', () => { clearTimeout(demoOrdersTimer); setTimeout(filterDemoOrders, 0); });
+    function setDemoCartEmpty(empty) {
+      document.getElementById('demo-cart-heading').hidden = empty;
+      document.getElementById('demo-cart-content').hidden = empty;
+      document.getElementById('demo-cart-heading').classList.toggle('d-none', empty);
+      document.getElementById('demo-cart-content').classList.toggle('d-none', empty);
+      document.getElementById('demo-cart-empty').hidden = !empty;
+      document.getElementById('demo-cart-restore').hidden = !empty;
+    }
+    document.getElementById('demo-cart-clear').addEventListener('click', () => setDemoCartEmpty(true));
+    document.getElementById('demo-cart-restore').addEventListener('click', () => setDemoCartEmpty(false));
+
     const demoSearch = document.getElementById('demo-search-form');
     function filterRows() {
       const query = document.getElementById('demo-query').value.trim().toLocaleLowerCase('vi'); const brand = document.getElementById('demo-filter-brand').value; const category = document.getElementById('demo-filter-category').value; let count = 0;
@@ -242,5 +358,6 @@
     document.querySelectorAll('#demo-pagination .page-link').forEach(link => link.addEventListener('click', event => { event.preventDefault(); document.querySelectorAll('#demo-pagination .page-item').forEach(item => { item.classList.remove('active'); item.querySelector('a').removeAttribute('aria-current'); }); link.parentElement.classList.add('active'); link.setAttribute('aria-current', 'page'); }));
   </script>
   <script src="js/password-toggle.js"></script>
+  <script src="js/sticky-table-header.js?v=ui-20261220-05"></script>
 </body>
 </html>

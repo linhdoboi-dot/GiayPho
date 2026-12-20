@@ -63,7 +63,7 @@
                     legend: { display: false },
                     tooltip: {
                         backgroundColor: ink, titleColor: "#fff", bodyColor: "#fff",
-                        padding: 12, cornerRadius: 12, displayColors: false, titleFont: { ...font, weight: "700" }, bodyFont: font,
+                        padding: 12, cornerRadius: 12, displayColors: false, titleFont: { ...font, weight: "600" }, bodyFont: font,
                         callbacks: {
                             title: items => fullDate(points[items[0].dataIndex].date),
                             label: item => `Doanh thu: ${money(item.parsed.y)}`
@@ -75,7 +75,7 @@
                         grid: { display: false }, border: { color: line },
                         ticks: {
                             color: context => points[context.index]?.date === selected ? ink : muted,
-                            font: context => ({ ...font, weight: points[context.index]?.date === selected ? "700" : "400" }),
+                            font: context => ({ ...font, weight: points[context.index]?.date === selected ? "600" : "400" }),
                             maxRotation: 0, autoSkip: false
                         }
                     },

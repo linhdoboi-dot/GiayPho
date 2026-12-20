@@ -35,9 +35,10 @@ public sealed class OrderStore(IDbContextFactory<GiayPhoDbContext> contextFactor
         return order.Id;
     }
 
-    public IReadOnlyList<OrderSummary> GetOrders(
-        DateOnly? date, string? status, string? orderNumber, string? customerName)
+    public AdminOrdersViewModel GetOrders(
+        DateOnly? date, string? status, string? orderNumber, string? customerName, int page = 1)
     {
+        const int pageSize = 10;
         using var db = contextFactory.CreateDbContext();
         var query = db.Orders.AsNoTracking().Include(order => order.Items).AsQueryable();
 
@@ -54,8 +55,13 @@ public sealed class OrderStore(IDbContextFactory<GiayPhoDbContext> contextFactor
         if (!string.IsNullOrWhiteSpace(customerName))
             query = query.Where(order => order.CustomerName.Contains(customerName));
 
-        return query.OrderByDescending(order => order.CreatedAt).ThenByDescending(order => order.Id)
+        var total = query.Count();
+        var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, pageCount);
+        var orders = query.OrderByDescending(order => order.CreatedAt).ThenByDescending(order => order.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
             .AsEnumerable().Select(ToSummary).ToArray();
+        return new AdminOrdersViewModel(date, status, orderNumber, customerName, orders, page, pageCount, total);
     }
 
     public OrderDetailsViewModel? GetOrder(int id)

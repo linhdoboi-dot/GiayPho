@@ -11,21 +11,22 @@
 }
 
 <section class="shell admin-page" aria-labelledby="revenue-title">
-    <div class="admin-heading">
-        <div><span class="category">Khu vực quản trị</span><h1 id="revenue-title">Doanh thu</h1><p>Chỉ tính đơn Đã thanh toán và Đã giao; đơn Mới và Đã hủy không được tính.</p></div>
-        <a class="btn btn-outline-secondary" asp-action="Orders" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">Đơn hàng trong ngày</a>
+    <div class="admin-page-header">
+        <span class="category">Khu vực quản trị</span>
+        <div class="revenue-heading">
+            <h1 id="revenue-title">Doanh thu</h1>
+            <form id="revenue-filters" class="revenue-date-filter" asp-action="Revenue" method="get">
+                <label class="visually-hidden" for="revenue-date">Ngày thống kê</label>
+                <input id="revenue-date" class="form-control" type="date" name="date" required value="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+            </form>
+        </div>
+        <p class="text-body-secondary mt-3 mb-0">Chỉ tính đơn Đã thanh toán và Đã giao; đơn Mới và Đã hủy không được tính.</p>
     </div>
 
-    <form class="row g-3 align-items-end mb-4" asp-action="Revenue" method="get">
-        <div class="col-12 col-md-5 col-lg-4 admin-form-field">
-            <label class="form-label" for="revenue-date">Ngày thống kê</label>
-            <input id="revenue-date" class="form-control" type="date" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-        </div>
-        <div class="col-12 col-md-auto"><button class="btn btn-primary w-100" type="submit">Cập nhật thống kê</button></div>
-    </form>
-
+    <p id="revenue-filter-status" class="small text-body-secondary mb-3" role="status"></p>
+    <div id="revenue-results">
     <div class="revenue-summary" aria-label="Doanh thu ngày, tháng và năm tương ứng với ngày @Model.SelectedDate.ToString("dd/MM/yyyy")">
-        <article class="card"><div class="card-body p-4"><h2 class="h6 mb-0">Doanh thu ngày @Model.SelectedDate.ToString("dd/MM/yyyy")</h2><strong>@Model.DayRevenue.ToString("N0", culture) đ</strong></div></article>
+        <article class="card"><div class="card-body p-4"><h2 class="h6 mb-0">Doanh thu ngày @Model.SelectedDate.ToString("dd/MM/yyyy")</h2><strong>@Model.DayRevenue.ToString("N0", culture) đ</strong><a id="revenue-orders-link" class="btn btn-link" asp-action="Orders" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">Xem đơn hàng trong ngày</a></div></article>
         <article class="card"><div class="card-body p-4"><h2 class="h6 mb-0">Doanh thu tháng @Model.SelectedDate.ToString("MM/yyyy")</h2><strong>@Model.MonthRevenue.ToString("N0", culture) đ</strong></div></article>
         <article class="card"><div class="card-body p-4"><h2 class="h6 mb-0">Doanh thu năm @Model.SelectedDate.Year</h2><strong>@Model.YearRevenue.ToString("N0", culture) đ</strong></div></article>
     </div>
@@ -44,4 +45,8 @@
         <p class="visually-hidden" data-revenue-status role="status"></p>
         <script type="application/json" data-revenue-points>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartPoints))</script>
     </section>
+    </div>
 </section>
+@section Scripts {
+    <script src="~/js/admin-revenue.js" asp-append-version="true"></script>
+}

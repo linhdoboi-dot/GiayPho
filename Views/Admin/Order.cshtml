@@ -22,7 +22,7 @@
     <div class="mb-4">
         <h1 id="order-title">Chi tiết đơn hàng</h1>
         <div class="d-flex align-items-center flex-wrap gap-3 mt-3">
-            <span class="text-body-secondary text-break">Mã đơn: @Model.Order.OrderNumber</span>
+            <span class="text-body-secondary text-break">Mã đơn hàng: @Model.Order.OrderNumber</span>
             <span class="badge rounded-pill order-status order-status-@Model.Order.Status.ToLowerInvariant()">@OrderStatuses.Label(Model.Order.Status)</span>
         </div>
     </div>
@@ -35,7 +35,7 @@
                 <dd class="col-12 col-sm-8 mb-0"><strong>@Model.Order.CustomerName</strong></dd>
                 <dt class="col-12 col-sm-4 text-body-secondary fw-normal">Email</dt>
                 <dd class="col-12 col-sm-8 mb-0 text-break">@Model.Order.CustomerEmail</dd>
-                <dt class="col-12 col-sm-4 text-body-secondary fw-normal">Thời gian đặt</dt>
+                <dt class="col-12 col-sm-4 text-body-secondary fw-normal">Ngày tạo đơn</dt>
                 <dd class="col-12 col-sm-8 mb-0">@Model.Order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
             </dl>
         </section>
@@ -71,7 +71,7 @@
                     </tr>
                 }
                 </tbody>
-                <tfoot><tr><th scope="row" colspan="4" class="text-end">Tổng đơn hàng</th><td class="text-end text-nowrap fw-bold">@Model.Order.TotalAmount.ToString("N0", culture) đ</td></tr></tfoot>
+                <tfoot><tr class="order-total"><th scope="row" colspan="4" class="text-end">Tổng đơn hàng</th><td class="text-end text-nowrap fw-bold">@Model.Order.TotalAmount.ToString("N0", culture) đ</td></tr></tfoot>
             </table>
         </div>
     </section>
