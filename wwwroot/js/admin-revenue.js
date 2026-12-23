@@ -36,12 +36,12 @@
             if (updateHistory) history.pushState(null, "", url);
         } catch (error) {
             if (error.name !== "AbortError" && current === revision)
-                status.textContent = "Chưa tải được thống kê. Nhấn Enter để thử lại; nếu phiên đăng nhập đã hết hạn, hãy tải lại trang.";
+                status.textContent = "Chưa tải được thống kê. Bấm Xem báo cáo hoặc nhấn Enter để thử lại; nếu phiên đăng nhập đã hết hạn, hãy tải lại trang.";
         } finally {
             if (current === revision) results.removeAttribute("aria-busy");
         }
     }
-    date.addEventListener("change", () => load());
+    // Date changes remain drafts until the user submits the form.
     form.addEventListener("submit", event => { event.preventDefault(); load(); });
     window.addEventListener("popstate", () => {
         const url = new URL(location.href);

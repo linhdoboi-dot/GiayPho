@@ -3,7 +3,7 @@
     var filters = Model.Filters;
     var activeCount = filters.Brands.Length + filters.Types.Length + filters.Sizes.Length
         + (filters.OnSale ? 1 : 0) + (filters.MinPrice.HasValue || filters.MaxPrice.HasValue ? 1 : 0)
-        + (filters.Sort is "asc" or "desc" ? 1 : 0) + (!string.IsNullOrWhiteSpace(filters.Search) ? 1 : 0);
+        + (filters.Sort is "asc" or "desc" ? 1 : 0);
     var sortOptions = new[] { ("", "Mặc định"), ("asc", "Giá thấp đến cao"), ("desc", "Giá cao đến thấp") };
 }
 <form id="catalog-form" class="catalog-filters" asp-controller="Home" asp-action="Index" asp-fragment="san-pham" method="get" role="search">
@@ -23,16 +23,13 @@
     <div asp-validation-summary="All" class="text-danger small validation-summary" role="alert"></div>
 </form>
 <div id="applied-filter-chips" class="filter-chips mb-3" aria-label="Bộ lọc đang áp dụng" hidden></div>
-<div class="text-action-row mb-3">
-    <p id="catalog-status" class="fs-6 text-body-secondary mb-0" role="status" aria-live="polite">@(Model.Total == 0 ? "Không tìm thấy giày phù hợp." : filters.IsActive ? $"Tìm thấy {Model.Total} sản phẩm." : "")</p>
-    <a id="reset-catalog" class="btn btn-link" asp-controller="Home" asp-action="Index" asp-fragment="san-pham" hidden="@(!filters.IsActive && Model.Page <= 1)">@(Model.Total == 0 ? "Xem tất cả sản phẩm" : "Đặt lại mặc định")</a>
-</div>
+<partial name="_AdminListSummary" model='new AdminListSummaryViewModel(Model.Total, filters.IsActive, "sản phẩm", "Index", "catalog-status", "reset-catalog", "Home", "san-pham", false)' />
 @* Outside the sticky form so Bootstrap can render its backdrop without a nested stacking context.
    The HTML form attribute keeps these controls in the same GET submission. *@
 <div id="filter-drawer" class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="filter-drawer-title">
     <div class="offcanvas-header border-bottom gap-2">
         <h2 class="offcanvas-title h5 me-auto" id="filter-drawer-title">Lọc &amp; Sắp xếp</h2>
-        <button id="clear-filters" type="button" class="btn btn-link p-0 text-nowrap">Xóa tất cả</button>
+        <button id="clear-filters" type="button" class="btn btn-link p-0 text-nowrap">Xóa bộ lọc</button>
         <button id="close-filters" type="button" class="btn-close ms-2" data-bs-dismiss="offcanvas" aria-label="Đóng bộ lọc"></button>
     </div>
     <div class="offcanvas-body p-0">

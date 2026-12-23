@@ -4,10 +4,9 @@
     const results = document.querySelector("#order-results");
     const status = document.querySelector("#order-filter-status");
     const composing = new Set();
-    let timer, request, revision = 0;
+    let request, revision = 0;
 
     function cancel() {
-        clearTimeout(timer);
         request?.abort();
         revision++;
         results.removeAttribute("aria-busy");
@@ -35,32 +34,33 @@
             if (updateHistory) history.pushState(null, "", url);
         } catch (error) {
             if (error.name !== "AbortError" && current === revision)
-                status.textContent = "Chưa tải được đơn hàng. Nhấn Enter để thử lại; nếu phiên đăng nhập đã hết hạn, hãy tải lại trang.";
+                status.textContent = "Chưa tải được đơn hàng. Bấm Áp dụng hoặc nhấn Enter để thử lại; nếu phiên đăng nhập đã hết hạn, hãy tải lại trang.";
         } finally {
             if (current === revision) results.removeAttribute("aria-busy");
         }
     }
-    function schedule() {
-        cancel();
-        if (!composing.size) timer = setTimeout(() => load(), 350);
-    }
-    form.querySelectorAll('input[type="search"]').forEach(input => {
-        input.addEventListener("input", schedule);
-        input.addEventListener("compositionstart", () => { composing.add(input); cancel(); });
-        input.addEventListener("compositionend", () => { composing.delete(input); schedule(); });
+    // Field changes are drafts until Apply or Enter submits the form.
+    form.addEventListener("search:clear", event => {
+        composing.delete(event.target);
+        load();
     });
-    form.querySelectorAll('select, input[type="date"]').forEach(input => {
-        input.addEventListener("change", () => { if (!composing.size) load(); });
+    form.querySelectorAll('input[type="search"]').forEach(input => {
+        input.addEventListener("compositionstart", () => { composing.add(input); });
+        input.addEventListener("compositionend", () => { composing.delete(input); });
     });
     form.addEventListener("submit", event => {
         event.preventDefault();
-        if (!composing.size) load();
+        if (composing.size) return;
+        const focused = document.activeElement;
+        if (focused?.matches('input[type="search"]') && focused.form === form) focused.blur();
+        load();
     });
     function restore(url) {
         for (const name of ["orderNumber", "customerName", "date", "status"])
             form.elements.namedItem(name).value = url.searchParams.get(name) ?? "";
         const date = form.elements.namedItem("date");
         date.classList.toggle("date-empty", !date.value);
+        form.querySelectorAll('input[type="search"]').forEach(input => input.dispatchEvent(new Event("input", { bubbles: true })));
     }
     results.addEventListener("click", event => {
         const link = event.target.closest("a");

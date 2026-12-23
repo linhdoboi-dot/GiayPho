@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Quản lý đơn hàng";
     var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var hasFilters = Model.SelectedDate.HasValue || !string.IsNullOrEmpty(Model.Status) || !string.IsNullOrWhiteSpace(Model.OrderNumber) || !string.IsNullOrWhiteSpace(Model.CustomerName);
 }
 
 <section class="shell admin-page" aria-labelledby="orders-title">
@@ -36,24 +37,12 @@
                 }
             </select>
         </div>
+        <button class="btn btn-primary" type="submit">Áp dụng</button>
     </form>
 
     <p id="order-filter-status" class="small text-body-secondary mb-3" role="status"></p>
     <div id="order-results">
-    <div class="text-action-row mb-3">
-        @if (Model.Orders.Count > 0)
-        {
-            <p class="text-body-secondary mb-0">@Model.Total đơn hàng@(Model.SelectedDate.HasValue ? $" trong ngày {Model.SelectedDate.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}" : "").</p>
-        }
-        else
-        {
-            <p class="text-body-secondary mb-0" role="status">Không tìm thấy đơn hàng phù hợp@(Model.SelectedDate.HasValue ? $" trong ngày {Model.SelectedDate.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}" : " với bộ lọc").</p>
-        }
-        @if (Model.SelectedDate.HasValue || !string.IsNullOrEmpty(Model.Status) || !string.IsNullOrEmpty(Model.OrderNumber) || !string.IsNullOrEmpty(Model.CustomerName))
-        {
-            <a id="order-reset-filters" class="btn btn-link" asp-action="Orders">Đặt lại mặc định</a>
-        }
-    </div>
+    <partial name="_AdminListSummary" model='new AdminListSummaryViewModel(Model.Total, hasFilters, "đơn hàng", "Orders", "order-result-summary", "order-reset-filters")' />
 
     @if (Model.Orders.Count > 0)
     {
@@ -77,22 +66,8 @@
         </table>
     </div>
     }
-    @if (Model.PageCount > 1)
-    {
-        <nav class="mt-4" aria-label="Phân trang đơn hàng">
-            <ul class="pagination flex-wrap justify-content-end">
-                @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
-                {
-                    <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
-                        <a class="page-link" asp-action="Orders" asp-route-page="@pageNumber"
-                           asp-route-date="@(Model.SelectedDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
-                           asp-route-status="@Model.Status" asp-route-orderNumber="@Model.OrderNumber" asp-route-customerName="@Model.CustomerName"
-                           aria-label="Trang @pageNumber" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a>
-                    </li>
-                }
-            </ul>
-        </nav>
-    }
+    @await Html.PartialAsync("_Pagination", new PaginationViewModel(Model.Page, Model.PageCount,
+        page => Url.Action("Orders", "Admin", new { page, date = Model.SelectedDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), status = Model.Status, orderNumber = Model.OrderNumber, customerName = Model.CustomerName })!))
     </div>
 </section>
 @section Scripts {

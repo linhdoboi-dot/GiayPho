@@ -1,0 +1,6 @@
+@model AdminListSummaryViewModel
+
+<div class="text-action-row mb-3" hidden="@(!Model.ShowUnfilteredTotal && !Model.HasFilters)">
+    <p id="@Model.SummaryId" class="text-body-secondary mb-0" role="status">@Model.Message</p>
+    <a id="@Model.ResetId" class="btn btn-link" asp-controller="@Model.ResetController" asp-action="@Model.ResetAction" asp-fragment="@Model.ResetFragment" hidden="@(!Model.HasFilters)">Xóa bộ lọc</a>
+</div>

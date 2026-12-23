@@ -18,6 +18,7 @@
             <form id="revenue-filters" class="revenue-date-filter" asp-action="Revenue" method="get">
                 <label class="visually-hidden" for="revenue-date">Ngày thống kê</label>
                 <input id="revenue-date" class="form-control" type="date" name="date" required value="@Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                <button class="btn btn-primary" type="submit">Xem báo cáo</button>
             </form>
         </div>
         <p class="text-body-secondary mt-3 mb-0">Chỉ tính đơn Đã thanh toán và Đã giao; đơn Mới và Đã hủy không được tính.</p>

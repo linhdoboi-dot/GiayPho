@@ -18,7 +18,7 @@
     let applied = new FormData(form);
     if (new URL(location.href).searchParams.has("page"))
         applied.set("page", new URL(location.href).searchParams.get("page"));
-    let searchTimer, previewTimer, resultRequest, previewRequest;
+    let previewTimer, resultRequest, previewRequest;
     let resultRevision = 0, previewRevision = 0;
     let composing = false;
 
@@ -30,6 +30,7 @@
             else input.value = data.get(input.name) ?? "";
         });
         max.setCustomValidity("");
+        search.dispatchEvent(new Event("input", { bubbles: true }));
     }
     function urlFor(data) {
         const url = new URL(form.action);
@@ -61,7 +62,7 @@
     }
     function renderChips(container, data, onRemove) {
         container.replaceChildren();
-        entries(data).forEach(item => {
+        entries(data).filter(item => !item.keys.includes("search")).forEach(item => {
             const chip = document.createElement("span");
             chip.className = "badge rounded-pill bg-light text-dark border d-inline-flex align-items-center gap-2";
             const label = document.createElement("span");
@@ -82,10 +83,19 @@
             search.focus();
             loadResults(data);
         });
-        badge.textContent = entries(applied).length;
-        badge.hidden = entries(applied).length === 0;
-        reset.hidden = entries(applied).length === 0 && Number(applied.get("page") || 1) <= 1;
-        reset.textContent = count.dataset.total === "0" ? "Xem tất cả sản phẩm" : "Đặt lại mặc định";
+        const filterCount = entries(applied).filter(item => !item.keys.includes("search")).length;
+        badge.textContent = filterCount;
+        badge.hidden = filterCount === 0;
+        reset.hidden = entries(applied).length === 0;
+        reset.textContent = "Xóa bộ lọc";
+        renderSummary();
+    }
+    function renderSummary() {
+        const total = count.dataset.total;
+        const hasFilters = entries(applied).length > 0;
+        status.parentElement.hidden = !hasFilters;
+        status.textContent = !hasFilters ? ""
+            : Number(total) > 0 ? `Tìm thấy ${total} sản phẩm.` : "Không tìm thấy sản phẩm phù hợp.";
     }
     // FormData's constructor accepts a form, so copy entries explicitly.
     function FormDataCopy(source) {
@@ -94,7 +104,6 @@
         return copy;
     }
     function stopResults() {
-        clearTimeout(searchTimer);
         resultRequest?.abort();
         resultRevision++;
         results.removeAttribute("aria-busy");
@@ -105,6 +114,7 @@
         resultRequest = new AbortController();
         results.setAttribute("aria-busy", "true");
         status.textContent = "Đang tìm sản phẩm…";
+        status.parentElement.hidden = false;
         try {
             const response = await fetch(url, { signal: resultRequest.signal });
             if (!response.ok) throw new Error("Results unavailable");
@@ -119,8 +129,6 @@
             applied = FormDataCopy(data);
             restore(applied);
             renderApplied();
-            status.textContent = nextCount.dataset.total === "0" ? "Không tìm thấy giày phù hợp."
-                : entries(applied).length > 0 ? `Tìm thấy ${nextCount.dataset.total} sản phẩm.` : "";
             if (historyMode === "push") history.pushState(null, "", url);
             if (closeDrawer) bootstrap.Offcanvas.getOrCreateInstance(drawer).hide();
         } catch (error) {
@@ -174,17 +182,14 @@
             }
         }, 250);
     }
-    function scheduleSearch() {
-        stopResults();
-        if (composing) return;
-        searchTimer = setTimeout(() => {
-            const data = FormDataCopy(applied);
-            data.delete("page");
-            data.set("search", search.value);
-            loadResults(data);
-        }, 400);
-    }
-    search.addEventListener("input", scheduleSearch);
+    // Typing only edits the draft keyword; Enter submits the search.
+    search.addEventListener("search:clear", () => {
+        composing = false;
+        const data = FormDataCopy(applied);
+        data.delete("page");
+        data.set("search", "");
+        loadResults(data);
+    });
     reset.addEventListener("click", event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -194,8 +199,8 @@
         data.set("onSale", "false");
         loadResults(data);
     });
-    search.addEventListener("compositionstart", () => { composing = true; stopResults(); });
-    search.addEventListener("compositionend", () => { composing = false; scheduleSearch(); });
+    search.addEventListener("compositionstart", () => { composing = true; });
+    search.addEventListener("compositionend", () => { composing = false; });
     form.addEventListener("submit", event => {
         event.preventDefault();
         if (composing) return;
@@ -204,6 +209,7 @@
         const data = open ? new FormData(form) : FormDataCopy(applied);
         data.delete("page");
         if (!open) data.set("search", search.value);
+        if (document.activeElement === search) search.blur();
         loadResults(data, urlFor(data), "push", open);
     });
     drawer.addEventListener("show.bs.offcanvas", () => {
@@ -211,7 +217,7 @@
         const currentSearch = search.value;
         restore(applied);
         search.value = currentSearch;
-        status.textContent = "";
+        renderSummary();
         updateDraft();
     });
     drawer.addEventListener("hidden.bs.offcanvas", () => {
@@ -224,6 +230,7 @@
     drawer.addEventListener("input", updateDraft);
     document.querySelector("#clear-filters").addEventListener("click", () => {
         const empty = new FormData();
+        empty.set("search", search.value);
         empty.set("sort", "");
         empty.set("onSale", "false");
         restore(empty);

@@ -1,0 +1,43 @@
+@model PaginationViewModel
+@if (Model.PageCount > 1)
+{
+    <nav class="mt-4 pagination-container" aria-label="Phân trang">
+        <ul class="pagination justify-content-end mb-0">
+            <li class="page-item page-item-direction @(Model.Page <= 1 ? "disabled" : "")">
+                @if (Model.Page <= 1)
+                {
+                    <span class="page-link page-direction" aria-disabled="true" aria-label="Trang trước"><span aria-hidden="true">&lt;</span></span>
+                }
+                else
+                {
+                    <a class="page-link page-direction" href="@Model.PageUrl(Model.Page - 1)" aria-label="Trang trước" rel="prev"><span aria-hidden="true">&lt;</span></a>
+                }
+            </li>
+            @foreach (var pageNumber in Model.Items())
+            {
+                if (pageNumber is null)
+                {
+                    <li class="page-item disabled"><span class="page-link" aria-hidden="true">…</span></li>
+                }
+                else if (pageNumber == Model.Page)
+                {
+                    <li class="page-item active"><span class="page-link" aria-current="page" aria-label="Trang @pageNumber">@pageNumber</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><a class="page-link" href="@Model.PageUrl(pageNumber.Value)" aria-label="Trang @pageNumber">@pageNumber</a></li>
+                }
+            }
+            <li class="page-item page-item-direction @(Model.Page >= Model.PageCount ? "disabled" : "")">
+                @if (Model.Page >= Model.PageCount)
+                {
+                    <span class="page-link page-direction" aria-disabled="true" aria-label="Trang sau"><span aria-hidden="true">&gt;</span></span>
+                }
+                else
+                {
+                    <a class="page-link page-direction" href="@Model.PageUrl(Model.Page + 1)" aria-label="Trang sau" rel="next"><span aria-hidden="true">&gt;</span></a>
+                }
+            </li>
+        </ul>
+    </nav>
+}

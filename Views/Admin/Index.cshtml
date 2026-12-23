@@ -53,24 +53,19 @@
                 }
             </select>
         </div>
-        <noscript><button class="btn btn-primary" type="submit">Tìm kiếm</button></noscript>
+        <button class="btn btn-primary" type="submit">Áp dụng</button>
     </form>
-    <div class="text-action-row mb-3">
-        <p id="admin-result-summary" class="text-body-secondary mb-0">@(Model.HasFilters ? $"Tìm thấy {Model.Total} sản phẩm." : $"{Model.CatalogTotal} sản phẩm.")</p>
-        <a id="admin-reset-filters" class="btn btn-link" asp-action="Products" hidden="@(!Model.HasFilters)">Đặt lại mặc định</a>
-    </div>
+    <partial name="_AdminListSummary" model='new AdminListSummaryViewModel(Model.HasFilters ? Model.Total : Model.CatalogTotal, Model.HasFilters, "sản phẩm", "Products", "admin-result-summary", "admin-reset-filters")' />
     <p id="admin-filter-status" class="small text-body-secondary" role="status" aria-live="polite"></p>
     <div id="admin-list-results">
+    @if (Model.Products.Count > 0)
+    {
     <div class="table-responsive border rounded-3">
         <table class="table align-middle mb-0 admin-table">
             <thead>
                 <tr><th scope="col">Sản phẩm</th><th scope="col">Thương hiệu</th><th scope="col">Danh mục</th><th scope="col" class="text-end">Giá bán</th><th scope="col">Thao tác</th></tr>
             </thead>
             <tbody>
-            @if (Model.Products.Count == 0)
-            {
-                <tr><td class="admin-empty-row" colspan="5"><div class="text-action-row"><span>Không tìm thấy sản phẩm phù hợp.</span><a class="btn btn-link" asp-action="Products">Xem tất cả sản phẩm</a></div></td></tr>
-            }
             @foreach (var shoe in Model.Products)
             {
                 <tr>
@@ -97,16 +92,8 @@
         </table>
     </div>
 
-    @if (Model.PageCount > 1)
-    {
-        <nav class="mt-4" aria-label="Phân trang sản phẩm"><ul class="pagination flex-wrap justify-content-end">
-            @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
-            {
-                <li class="page-item @(pageNumber == Model.Page ? "active" : "")"><a class="page-link" asp-action="Products" asp-route-page="@pageNumber"
-                   asp-route-search="@Model.Search" asp-route-brand="@Model.Brand" asp-route-category="@Model.Category"
-                   aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a></li>
-            }
-        </ul></nav>
+    @await Html.PartialAsync("_Pagination", new PaginationViewModel(Model.Page, Model.PageCount,
+        page => Url.Action("Products", "Admin", new { page, search = Model.Search, brand = Model.Brand, category = Model.Category })!))
     }
     </div>
 </section>
